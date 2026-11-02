@@ -89,6 +89,19 @@ export function App() {
   const [questions, setQuestions] = useState<Array<CastQuestion & { sample: Array<{ speaker: string; to?: string; ja: string; vi: string }> }>>([]);
   const requested = useRef(new Set<string>());
   const inflight = useRef(new Set<string>());
+  // The reader's own pages stay in this tab too: shown from here, and uploaded again when a server
+  // instance that never saw them answers 404 (serverless deployments run several instances).
+  const ownPages = useRef(new Map<string, { blob: Blob; url: string; meta: { title: string; chapter: number; index: number } }>());
+  const withPage = useCallback(async <T,>(pageId: string, run: () => Promise<T>): Promise<T> => {
+    try {
+      return await run();
+    } catch (e) {
+      const own = ownPages.current.get(pageId);
+      if ((e as { status?: number }).status !== 404 || !own) throw e;
+      await api.upload(own.blob, own.meta); // same image and place -> same page id
+      return run();
+    }
+  }, []);
 
   const page = pages.find((p) => p.id === pageId);
   const state: PageState = states[pageId] ?? { regions: [], translations: {}, status: "idle" };
@@ -166,7 +179,7 @@ export function App() {
       patch(p.id, () => ({ regions: [], translations: {}, status: "detecting", live: {} }));
       const t0 = performance.now();
       try {
-        await translateStream({ pageId: p.id, model, ns: NS, inpaint: inpaintOn, reading }, (e) => {
+        await withPage(p.id, () => translateStream({ pageId: p.id, model, ns: NS, inpaint: inpaintOn, reading }, (e) => {
           if (e.type === "detected")
             patch(p.id, (s) => ({ ...s, regions: e.regions, status: "translating", live: { detectMs: e.detectMs } }));
           else if (e.type === "region")
@@ -188,7 +201,7 @@ export function App() {
           }
           else if (e.type === "done") patch(p.id, (s) => ({ ...s, result: e.result, regions: e.result.regions, translations: e.result.translations, status: "done" }));
           else if (e.type === "error") patch(p.id, (s) => ({ ...s, status: "error", error: friendlyError(e.message, e.code) }));
-        });
+        }));
       } catch (err) {
         patch(p.id, (s) => ({ ...s, status: "error", error: String(err) }));
       } finally {
@@ -197,7 +210,7 @@ export function App() {
       void api.budget().then(setBudget);
       void api.memory(p.seriesId, NS, p.title).then(setMemory);
     },
-    [model, patch, inpaintOn, reading],
+    [model, patch, inpaintOn, reading, withPage],
   );
 
   // Once the open page is ready, translate the next pages of the same chapter one after the
@@ -234,7 +247,11 @@ export function App() {
     try {
       for (const [i, f] of list.entries()) {
         setOpening(`Đang mở trang ${i + 1}/${list.length}…`);
-        added.push(await api.upload(await shrink(f.blob), { title: title.trim(), chapter, index: i + 1 }));
+        const blob = await shrink(f.blob);
+        const meta = { title: title.trim(), chapter, index: i + 1 };
+        const p = await api.upload(blob, meta);
+        ownPages.current.set(p.id, { blob, url: URL.createObjectURL(blob), meta });
+        added.push(p);
       }
       setOpening(`Đã mở ${added.length} trang. Ảnh chỉ nằm trong bộ nhớ máy chủ, không lưu xuống đĩa.`);
     } catch (e) {
@@ -278,7 +295,7 @@ export function App() {
       fresh.forEach((id) => requested.current.add(`${key}|${id}`));
       setInpaintInfo((m) => ({ ...m, [key]: `Đang vẽ lại nền tranh cho ${fresh.length} vùng (MI-GAN, trên máy)…` }));
       try {
-        const res = await api.inpaint({ pageId, model, ns: NS, ids: fresh });
+        const res = await withPage(pageId, () => api.inpaint({ pageId, model, ns: NS, ids: fresh }));
         const loaded = await loadPatchImages(res.patches);
         const kept = (res.rejected ?? []).filter((x) => x.reason === "bold-text").map((x) => x.id);
         if (kept.length) setKeptArt((all) => ({ ...all, [key]: [...new Set([...(all[key] ?? []), ...kept])] }));
@@ -288,7 +305,7 @@ export function App() {
         setInpaintInfo((m) => ({ ...m, [key]: `Inpaint lỗi: ${String(e)}` }));
       }
     },
-    [pageId, model, inpaintOn],
+    [pageId, model, inpaintOn, withPage],
   );
 
   const decide = async (ja: string, status: EntryStatus, vi?: string) => {
@@ -418,7 +435,7 @@ export function App() {
         {page && (
           <Viewer
             key={page.id}
-            src={api.imageUrl(page.id)}
+            src={ownPages.current.get(page.id)?.url ?? api.imageUrl(page.id)}
             regions={state.regions}
             translations={translations}
             showOriginal={showOriginal}

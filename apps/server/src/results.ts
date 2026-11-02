@@ -1,26 +1,22 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import type { PageResult } from "@lt/core";
 import { PRIVATE_DIR } from "./env";
+import { getJson, putJson } from "./store";
 
-/** Text/geometry results only (no images), in .private/. */
+/** Text/geometry results only (no images), in the store (.private/ by default). */
 const safe = (s: string) => s.replace(/[^a-zA-Z0-9._-]/g, "_");
-const dir = (ns: string, model: string) => join(PRIVATE_DIR, "results", safe(ns), safe(model));
+const key = (ns: string, model: string, pageId: string) => `results/${safe(ns)}/${safe(model)}/${safe(pageId)}.json`;
 
 export async function saveResult(ns: string, r: PageResult): Promise<void> {
-  const d = dir(ns, r.model);
-  await mkdir(d, { recursive: true });
-  await writeFile(join(d, `${safe(r.pageId)}.json`), JSON.stringify(r), "utf8");
+  await putJson(key(ns, r.model, r.pageId), r);
 }
 
 export async function loadResult(ns: string, model: string, pageId: string): Promise<PageResult | null> {
-  try {
-    return JSON.parse(await readFile(join(dir(ns, model), `${safe(pageId)}.json`), "utf8")) as PageResult;
-  } catch {
-    return null;
-  }
+  return getJson<PageResult | null>(key(ns, model, pageId), null);
 }
 
+/** Local files only (evaluation tools); a Redis store is not listed. */
 export async function listResults(ns: string): Promise<Array<{ model: string; pages: string[] }>> {
   const base = join(PRIVATE_DIR, "results", safe(ns));
   try {

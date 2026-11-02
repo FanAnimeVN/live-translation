@@ -1,6 +1,5 @@
-import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
-import { env, PRIVATE_DIR } from "./env";
+import { addTotal, appendText, getText, getTotal } from "./store";
+import { env } from "./env";
 
 export interface LedgerEntry {
   at: string;
@@ -21,20 +20,20 @@ export interface LedgerEntry {
   error?: string;
 }
 
-const FILE = join(PRIVATE_DIR, "ledger.jsonl");
+/** .private/ledger.jsonl, or the same lines in Redis with a shared running total (store.ts). */
+const KEY = "ledger.jsonl";
+const TOTAL = "ledger-spent-usd";
 let spentCache: number | undefined;
 
 export async function spentUsd(): Promise<number> {
+  // Several instances of a deployment spend from one budget: read the shared total every time.
+  const shared = await getTotal(TOTAL);
+  if (shared !== undefined) return shared;
   if (spentCache !== undefined) return spentCache;
-  try {
-    const text = await readFile(FILE, "utf8");
-    spentCache = text
-      .split("\n")
-      .filter(Boolean)
-      .reduce((sum, line) => sum + (Number((JSON.parse(line) as LedgerEntry).costUsd) || 0), 0);
-  } catch {
-    spentCache = 0;
-  }
+  spentCache = ((await getText(KEY)) ?? "")
+    .split("\n")
+    .filter(Boolean)
+    .reduce((sum, line) => sum + (Number((JSON.parse(line) as LedgerEntry).costUsd) || 0), 0);
   return spentCache;
 }
 
@@ -51,7 +50,6 @@ export async function assertBudget(estimateUsd = 0.05): Promise<void> {
 }
 
 export async function record(entry: LedgerEntry): Promise<void> {
-  await mkdir(PRIVATE_DIR, { recursive: true });
-  await appendFile(FILE, JSON.stringify(entry) + "\n", "utf8");
-  spentCache = (await spentUsd()) + (entry.costUsd || 0);
+  await appendText(KEY, JSON.stringify(entry) + "\n");
+  if ((await addTotal(TOTAL, entry.costUsd || 0)) === undefined) spentCache = (await spentUsd()) + (entry.costUsd || 0);
 }

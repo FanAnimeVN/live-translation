@@ -1,0 +1,19 @@
+# Allowlist: upload only what the share-mode build needs (tools/vercel/build.mjs).
+# Never .env*, models (downloaded at build time), datasets or .private/ (except the demo pack).
+/*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vercel.json
+!AGENTS.md
+!apps
+!packages
+!tools
+!.private
+.private/*
+!.private/demo-pack
+apps/demo/dist
+tools/kaggle
+tools/research
+**/.omc
+**/.env*

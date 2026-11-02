@@ -13,3 +13,5 @@ export { charSizesFor, inpaintRegions, loadInpainter, refineTextBoxes, runMigan,
 export { LAMA_MODELS, loadLama, runLama, type LamaVariant } from "./lama";
 export { applyPlanned, bootstrapFromMetadata, planMemoryUpdate, searchSeries, BACKGROUND_MODEL, UPDATE_EVERY_LINES } from "./context";
 export { assertModelAllowed, creditLines, licenseOf, modelAllowed, MODEL_LICENSES, PAID_TIER, type ModelLicense } from "./licenses";
+export type { DecodedPage } from "./image";
+export { DEMO_DIR, type DemoPack, type DemoPage } from "./demo";

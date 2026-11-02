@@ -32,6 +32,8 @@ import { judge } from "./judge";
 import { setCookie } from "hono/cookie";
 import { COOKIE, countPage, currentInvite, inviteFor, nsFor, pagesLeft, SHARE, shareGuard } from "./share";
 import { addUpload, findPage, listUploads, MAX_UPLOAD_BYTES, pageBytes } from "./uploads";
+import { DEMO_ONLY, demoPages, demoPatches, demoResult, isDemo, replay } from "./demo";
+import { STORE } from "./store";
 
 const locks = new Map<string, Promise<unknown>>();
 /** Serialize work per series so memory updates never race. */
@@ -74,7 +76,7 @@ app.get("/fonts/:name", async (c) => {
   return f ? c.body(new Uint8Array(f.body), 200, { "Content-Type": f.type }) : c.notFound();
 });
 
-app.get("/api/health", (c) => c.json({ ok: true, share: SHARE }));
+app.get("/api/health", async (c) => c.json({ ok: true, share: SHARE, store: STORE, demoPages: (await demoPages()).length, demoOnly: DEMO_ONLY }));
 
 // Share mode: a friend enters the invite code once; it is kept in an httpOnly cookie.
 app.post("/api/invite", async (c) => {
@@ -112,7 +114,7 @@ app.post("/api/upload", async (c) => {
 
 app.get("/api/pages", async (c) => {
   const owner = currentInvite(c)?.code;
-  const pages = [...(SHARE ? [] : await listPages()), ...listUploads(owner)];
+  const pages = [...(await demoPages()), ...(SHARE ? [] : await listPages()), ...listUploads(owner)];
   return c.json(pages.map(({ gt, root, ...p }) => ({ ...p, gtCount: gt.length })));
 });
 
@@ -128,7 +130,7 @@ app.get("/api/result", async (c) => {
   const { pageId = "", model = DEFAULT_MODEL, ns: nsIn } = c.req.query();
   const ns = nsFor(c, nsIn);
   const t0 = performance.now();
-  const r = await loadResult(ns, model, pageId);
+  const r = (await loadResult(ns, model, pageId)) ?? (isDemo(pageId) ? await demoResult(pageId) : null);
   return c.json({ result: r, ms: performance.now() - t0 });
 });
 
@@ -199,8 +201,25 @@ app.post("/api/translate", async (c) => {
   const model = body.model || DEFAULT_MODEL;
   const ns = nsFor(c, body.ns);
   const invite = currentInvite(c);
-  if (invite && !SHARE_MODELS.has(model)) return c.json({ error: "Model này không mở cho bản thử" }, 403);
   const page = await findPage(body.pageId, invite?.code, SHARE);
+  // Demo pack: replay the recorded translation. No API call, no quota, no budget.
+  if (page.set === "demo") {
+    c.header("Content-Type", "application/x-ndjson; charset=utf-8");
+    c.header("Cache-Control", "no-store");
+    return stream(c, async (s) => {
+      const abort = new AbortController();
+      s.onAbort(() => abort.abort());
+      const result = await replay(page.id, (e) => s.write(JSON.stringify(e) + "\n"), abort.signal);
+      if (!result) return;
+      await serial(`${ns}:${page.seriesId}`, async () => {
+        const memory = await loadMemory(ns, page.seriesId, page.title);
+        await saveMemory(ns, mergePage(memory, page.id, page.position, result.notes, Object.values(result.translations)).memory);
+        await saveResult(ns, result);
+      });
+    });
+  }
+  if (DEMO_ONLY) return c.json({ error: "Bản demo chỉ phát lại các trang dịch sẵn" }, 403);
+  if (invite && !SHARE_MODELS.has(model)) return c.json({ error: "Model này không mở cho bản thử" }, 403);
   if (invite && (await pagesLeft(invite)) <= 0) return c.json({ error: "Hết lượt hôm nay", code: "quota" }, 429);
   c.header("Content-Type", "application/x-ndjson; charset=utf-8");
   c.header("Cache-Control", "no-store");
@@ -269,6 +288,7 @@ app.post("/api/inpaint", async (c) => {
   const { pageId, model = DEFAULT_MODEL, ns: nsIn, ids } = await c.req.json<{ pageId: string; model?: string; ns?: string; ids: string[] }>();
   const ns = nsFor(c, nsIn);
   const page = await findPage(pageId, currentInvite(c)?.code, SHARE);
+  if (page.set === "demo") return c.json({ patches: (await demoPatches(pageId)).filter((p) => ids.includes(p.id)), ms: 0 });
   const result = await loadResult(ns, model, pageId);
   const regions = (result?.regions ?? []).filter((r) => ids.includes(r.id));
   if (!regions.length) return c.json({ patches: [], ms: 0 });

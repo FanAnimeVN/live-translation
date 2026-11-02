@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip npm ci --no-audit --no-fund",
+  "buildCommand": "node tools/vercel/build.mjs"
+}

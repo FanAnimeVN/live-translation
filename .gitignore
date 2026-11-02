@@ -33,3 +33,6 @@ ProjectsLive-translation-package-qa-*/
 
 # local caches redirected off the full C: drive
 .cache/
+
+.vercel
+.env*

@@ -1,6 +1,7 @@
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { getPage, readPageImage, type DatasetPage } from "./dataset";
 import { decodeImage } from "./image";
+import { demoBytes, findDemo, isDemo } from "./demo";
 
 /**
  * Pages a reader opens from their own files (images, a folder, a ZIP). The image stays in this
@@ -41,8 +42,10 @@ const slug = (s: string) =>
 
 export async function addUpload(bytes: Buffer, meta: { title: string; chapter: number; index: number }, owner?: string): Promise<DatasetPage> {
   const d = await decodeImage(bytes);
-  const id = `up:${randomUUID().replace(/-/g, "").slice(0, 16)}`;
   const title = meta.title.trim().slice(0, 120) || "Truyện của tôi";
+  // Same image, same place, same reader -> same id: a serverless instance that never saw the page
+  // answers 404, the reader's browser uploads it again and keeps its results (cached under this id).
+  const id = `up:${createHash("sha256").update(bytes).update(`\0${owner ?? ""}\0${title}\0${meta.chapter}\0${meta.index}`).digest("hex").slice(0, 16)}`;
   const page: DatasetPage = {
     id,
     set: "upload",
@@ -75,11 +78,13 @@ export async function findPage(id: string, owner?: string, onlyUploads = false):
     u.at = Date.now();
     return u.page;
   }
+  if (isDemo(id)) return findDemo(id);
   if (onlyUploads) throw new Error(`Unknown page ${id}`);
   return getPage(id);
 }
 
 export async function pageBytes(page: DatasetPage): Promise<Buffer> {
   const u = store.get(page.id);
-  return u ? u.bytes : readPageImage(page);
+  if (u) return u.bytes;
+  return page.set === "demo" ? demoBytes(page) : readPageImage(page);
 }

@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 /** Repository root (the folder holding AGENTS.md). */
 export const ROOT = (() => {
+  // A bundled deployment (Vercel) sets LT_ROOT to the folder holding models/ and apps/demo/.
+  if (process.env.LT_ROOT) return resolve(process.env.LT_ROOT);
   let dir = dirname(fileURLToPath(import.meta.url));
   for (let i = 0; i < 6; i++) {
     if (existsSync(join(dir, "AGENTS.md")) && existsSync(join(dir, "packages"))) return dir;
@@ -22,7 +24,8 @@ if (existsSync(envFile)) {
   }
 }
 
-export const PRIVATE_DIR = resolve(ROOT, ".private");
+/** Local files that are never committed. A read-only deployment points it at /tmp (see store.ts). */
+export const PRIVATE_DIR = resolve(process.env.PRIVATE_DIR ?? join(ROOT, ".private"));
 
 export const env = {
   openrouterKey: process.env.OPENROUTER_API_KEY ?? "",
