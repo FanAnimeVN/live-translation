@@ -68,6 +68,36 @@ describe("bubbleInterior", () => {
     expect(get(img, 8, 100)).toBe(40); // art outside kept
   });
 
+  it("takes back a glyph set a few pixels from the outline, and keeps hatching beyond it", () => {
+    const img = image(140, 160);
+    const outline = (v: number) => {
+      rect(img, 10, 10, 120, 3, v); rect(img, 10, 147, 120, 3, v); rect(img, 10, 10, 3, 140, v); rect(img, 127, 10, 3, 140, v);
+    };
+    outline(0);
+    // one glyph 2 px under the top and 3 px from the right side (OM-tojime_no_siora-005 r16: 閉 at the
+    // head of the first column): the 1 px growth closing outline gaps joins it to the outline
+    rect(img, 110, 15, 14, 3, 0); rect(img, 110, 15, 3, 16, 0); rect(img, 121, 15, 3, 16, 0); rect(img, 115, 21, 4, 8, 0);
+    rect(img, 60, 50, 8, 60, 0); // the rest of the text, in the middle
+    for (let y = 30; y < 140; y += 4) rect(img, 131, y, 6, 1, 0); // hatching just outside the right side
+    const text = { members: [{ x: 56, y: 14, w: 70, h: 100 }], charSize: 18 };
+    expect(bubbleInterior(img, { x: 8, y: 8, w: 132, h: 144 }, [255, 255, 255], text)).not.toBeNull();
+    expect(get(img, 111, 20)).toBe(255); // the glyph near the outline is erased
+    expect(get(img, 116, 25)).toBe(255);
+    expect(get(img, 64, 80)).toBe(255); // the text in the middle too
+    expect(get(img, 128, 20)).toBe(0); // outline kept
+    expect(get(img, 11, 80)).toBe(0);
+    expect(get(img, 134, 50)).toBe(0); // hatching kept
+  });
+
+  it("leaves that glyph without the text boxes or the character size (unchanged behaviour)", () => {
+    const img = image(140, 160);
+    rect(img, 10, 10, 120, 3, 0); rect(img, 10, 147, 120, 3, 0); rect(img, 10, 10, 3, 140, 0); rect(img, 127, 10, 3, 140, 0);
+    rect(img, 110, 15, 14, 3, 0); rect(img, 110, 15, 3, 16, 0);
+    rect(img, 60, 50, 8, 60, 0);
+    expect(bubbleInterior(img, { x: 8, y: 8, w: 132, h: 144 }, [255, 255, 255])).not.toBeNull();
+    expect(get(img, 111, 20)).toBe(0);
+  });
+
   it("refuses an open outline instead of flooding the page", () => {
     const img = image(80, 80);
     rect(img, 30, 30, 6, 20, 0); // glyphs, no outline at all

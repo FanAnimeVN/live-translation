@@ -1,0 +1,19 @@
+# Thư viện và bản build
+node_modules/
+apps/demo/dist/
+*.tsbuildinfo
+
+# Model tải về (npm run models) và dữ liệu riêng của từng máy: không commit
+models/
+artifacts/
+.private/
+*.onnx
+*.gguf
+
+# Key: chỉ commit file mẫu
+.env*
+!.env.example
+
+# Công cụ
+.omc/
+.playwright-mcp/

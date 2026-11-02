@@ -6,6 +6,7 @@ import {
   presetShort,
   type CastAnswer,
   type CastQuestion,
+  type ContextMode,
   type EntryStatus,
   type Gutter,
   type PageResult,
@@ -14,10 +15,11 @@ import {
   type RegionTranslation,
   type SeriesMemory,
   type TextRegion,
+  type TimeEntry,
 } from "@lt/core";
 import { drawNotes, LETTERING_FONT, placeNotes, renderTranslation, type Ctx2D, type NotePlacement, type PatchImage, type RegionRender } from "@lt/render";
 import { api, translateStream, type Budget, type ModelInfo, type PageInfo, type ReadingMode } from "./api";
-import { collectPages, guessTitle, shrink } from "./files";
+import { collectPages, filesFromDrop, guessTitle, shrink, type PageFile } from "./files";
 
 type Status = "idle" | "cached" | "detecting" | "translating" | "done" | "error";
 
@@ -31,12 +33,43 @@ interface PageState {
   live?: { detectMs?: number; firstMs?: number };
   /** P/S notes streamed by the recall pass (also in result.recall once done). */
   ps?: RecallNote[];
+  /** Scene label, known before the model answers. */
+  scene?: TimeEntry;
 }
 
 /** P/S for lines that refer back to earlier events: off, a tappable dot (default), or lettered in a gutter. */
 type PsMode = "off" | "subtle" | "on";
 
-const NS = "demo";
+const BASE_NS = "demo";
+/** Each context mode keeps its own memory and results, so before and after never mix. */
+const nsOf = (m: ContextMode) => (m === "flat" ? BASE_NS : `${BASE_NS}~${m}`);
+const MODE_VI: Record<ContextMode, string> = {
+  off: "Trước: dịch thẳng, không ngữ cảnh",
+  flat: "Bộ nhớ chung (chưa tách thời gian)",
+  team: "Sau: giải pháp của nhóm",
+};
+const SIGNAL_VI: Record<string, string> = {
+  dark: "Rãnh tối",
+  narration: "Lời dẫn nhìn lại",
+  address: "Xưng hô khác sổ",
+  "past-in-bubble": "Từ quá khứ chỉ trong bóng",
+  "present-incident": "Sự việc hiện tại",
+  exit: "Dấu hiệu kết thúc",
+};
+const SOURCE_VI: Record<string, string> = { locked: "bạn đã khóa", ledger: "theo sổ", inferred: "suy luận, ghi vào sổ", neutral: "trung tính" };
+/** Where a line's address pair came from; the resolver tries them in this order (proposal, algorithm 2B). */
+type AddressSource = NonNullable<RegionTranslation["choice"]>["source"] | "none";
+const SOURCE_LEGEND: Record<AddressSource, string> = {
+  locked: "1. Bạn đã khóa",
+  ledger: "2. Theo sổ xưng hô",
+  inferred: "3. Suy luận từ vai, tuổi, quan hệ",
+  neutral: "4. Trung tính, cần xem lại",
+  none: "Không qua bộ chọn xưng hô",
+};
+/** A speaker or listener as the model named them; unknown stays unknown. */
+const person = (s?: string) => (!s || s === "unknown" ? "?" : s.length > 18 ? `${s.slice(0, 17)}…` : s);
+const pairText = (self?: string, address?: string) => `${self ?? "?"} – ${address ?? "?"}`;
+const frameVi = (f?: string) => (f ? "hồi tưởng" : "hiện tại");
 /** Pages translated ahead of the reader when prefetch is on. */
 const PREFETCH_PAGES = 2;
 
@@ -73,7 +106,12 @@ export function App() {
   const [needInvite, setNeedInvite] = useState(false);
   const [inviteError, setInviteError] = useState("");
   const [opening, setOpening] = useState("");
-  const [tab, setTab] = useState<"bubbles" | "memory" | "metrics">("bubbles");
+  const [tab, setTab] = useState<"bubbles" | "compare" | "memory" | "metrics">("bubbles");
+  const [mode, setMode] = useState<ContextMode>("team");
+  const NS = nsOf(mode);
+  // Before and after of the open page, read from each mode's own results.
+  const [compare, setCompare] = useState<{ pageId: string; off?: PageResult | null; team?: PageResult | null }>();
+  const [comparing, setComparing] = useState("");
   const [fontReady, setFontReady] = useState(0);
   const [busyChapter, setBusyChapter] = useState(false);
   const [inpaintOn, setInpaintOn] = useState(true);
@@ -87,6 +125,25 @@ export function App() {
   const [reading, setReading] = useState<ReadingMode>("ocr+thumb");
   // One-tap cast questions for the uncertain facts that decide pronouns (answers are locked).
   const [questions, setQuestions] = useState<Array<CastQuestion & { sample: Array<{ speaker: string; to?: string; ja: string; vi: string }> }>>([]);
+  // Reader layout: settings live in a drawer; the details panel can be hidden (remembered per browser,
+  // closed by default for share-mode readers); a dropped or picked chapter waits for its title here.
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [panelPref, setPanelPref] = useState<boolean | undefined>(() => readPref(PANEL_PREF));
+  const panelOpen = panelPref ?? !share;
+  const showPanel = (open: boolean) => {
+    setPanelPref(open);
+    writePref(PANEL_PREF, open);
+  };
+  // The address layer: who speaks to whom, the pronoun pair and where it came from, over each bubble.
+  // On by default for the team's demo, off for share-mode readers; remembered per browser.
+  const [lensPref, setLensPref] = useState<boolean | undefined>(() => readPref(LENS_PREF));
+  const lens = lensPref ?? !share;
+  const showLens = (on: boolean) => {
+    setLensPref(on);
+    writePref(LENS_PREF, on);
+  };
+  const [pendingChapter, setPendingChapter] = useState<{ list: PageFile[]; title: string }>();
+  const [dropping, setDropping] = useState(false);
   const requested = useRef(new Set<string>());
   const inflight = useRef(new Set<string>());
   // The reader's own pages stay in this tab too: shown from here, and uploaded again when a server
@@ -105,6 +162,11 @@ export function App() {
 
   const page = pages.find((p) => p.id === pageId);
   const state: PageState = states[pageId] ?? { regions: [], translations: {}, status: "idle" };
+  // Page turning stays inside the open series, in list order.
+  const seriesPages = page ? pages.filter((x) => x.seriesId === page.seriesId) : [];
+  const at = seriesPages.findIndex((x) => x.id === pageId);
+  const prevPage = at > 0 ? seriesPages[at - 1] : undefined;
+  const nextPage = at >= 0 ? seriesPages[at + 1] : undefined;
   const patch = useCallback((id: string, f: (s: PageState) => PageState) => {
     setStates((all) => ({ ...all, [id]: f(all[id] ?? { regions: [], translations: {}, status: "idle" }) }));
   }, []);
@@ -121,7 +183,7 @@ export function App() {
     setNeedInvite(false);
     void api.pages().then((p) => {
       setPages(p);
-      setPageId((cur) => cur || p[1]?.id || p[0]?.id || "");
+      setPageId((cur) => cur || p[0]?.id || "");
     });
     void api.models().then((m) => {
       setModels(m.models);
@@ -150,12 +212,89 @@ export function App() {
       else patch(page.id, () => ({ regions: [], translations: {}, status: "idle" }));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageId, model, mode]);
+
+  const loadCompare = useCallback(async (id: string) => {
+    const [off, team] = await Promise.all((["off", "team"] as const).map((m) => api.cached(id, model, nsOf(m)).then((r) => r.result)));
+    setCompare({ pageId: id, off, team });
+  }, [model]);
+
+  useEffect(() => {
+    if (page && model) void loadCompare(page.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pageId, model]);
+
+  // ← / → turn the page (not while typing or dragging the seam with the keyboard).
+  // B flips before/after (no context vs the team's solution); X shows or hides the address layer.
+  useEffect(() => {
+    const turn = (e: KeyboardEvent) => {
+      if (isTyping(e.target) || e.altKey || e.ctrlKey || e.metaKey || pendingChapter) return;
+      if (e.key === "b" || e.key === "B") return setMode((m) => (m === "off" ? "team" : "off"));
+      if (e.key === "x" || e.key === "X") return showLens(!lens);
+      const to = e.key === "ArrowRight" ? nextPage : e.key === "ArrowLeft" ? prevPage : undefined;
+      if (!to) return;
+      e.preventDefault();
+      setPageId(to.id);
+    };
+    window.addEventListener("keydown", turn);
+    return () => window.removeEventListener("keydown", turn);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prevPage?.id, nextPage?.id, pendingChapter, lens]);
+
+  // A chapter can be dropped anywhere on the window: images, a folder or a ZIP.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes("Files");
+    const enter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth++;
+      setDropping(true);
+    };
+    const over = (e: DragEvent) => {
+      if (hasFiles(e)) e.preventDefault();
+    };
+    const leave = (e: DragEvent) => {
+      if (hasFiles(e) && --depth <= 0) setDropping(false);
+    };
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e) || !e.dataTransfer) return;
+      e.preventDefault();
+      depth = 0;
+      setDropping(false);
+      void filesFromDrop(e.dataTransfer).then(({ files, folder }) => stageChapter(files, folder));
+    };
+    window.addEventListener("dragenter", enter);
+    window.addEventListener("dragover", over);
+    window.addEventListener("dragleave", leave);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragenter", enter);
+      window.removeEventListener("dragover", over);
+      window.removeEventListener("dragleave", leave);
+      window.removeEventListener("drop", drop);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The settings drawer closes on Escape or a click outside it.
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setSettingsOpen(false);
+    const click = (e: MouseEvent) => {
+      if (!(e.target as Element).closest?.(".settings, .settings-toggle")) setSettingsOpen(false);
+    };
+    window.addEventListener("keydown", key);
+    window.addEventListener("pointerdown", click);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("pointerdown", click);
+    };
+  }, [settingsOpen]);
 
   // Hold Space to peek at the raw page.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.code === "Space" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+      if (e.code === "Space" && !isTyping(e.target)) {
         e.preventDefault();
         setShowOriginal(true);
       }
@@ -174,12 +313,13 @@ export function App() {
   const translate = useCallback(
     async (p: PageInfo) => {
       const key = `${p.id}|${model}`;
-      if (inflight.current.has(key)) return; // already being translated (ahead of the reader)
-      inflight.current.add(key);
+      const flight = `${key}|${mode}`;
+      if (inflight.current.has(flight)) return; // already being translated (ahead of the reader)
+      inflight.current.add(flight);
       patch(p.id, () => ({ regions: [], translations: {}, status: "detecting", live: {} }));
       const t0 = performance.now();
       try {
-        await withPage(p.id, () => translateStream({ pageId: p.id, model, ns: NS, inpaint: inpaintOn, reading }, (e) => {
+        await withPage(p.id, () => translateStream({ pageId: p.id, model, ns: NS, inpaint: inpaintOn, reading, contextMode: mode }, (e) => {
           if (e.type === "detected")
             patch(p.id, (s) => ({ ...s, regions: e.regions, status: "translating", live: { detectMs: e.detectMs } }));
           else if (e.type === "region")
@@ -188,6 +328,7 @@ export function App() {
               translations: { ...s.translations, [e.t.id]: e.t },
               live: { ...s.live, firstMs: s.live?.firstMs ?? performance.now() - t0 },
             }));
+          else if (e.type === "scene") patch(p.id, (s) => ({ ...s, scene: e.scene }));
           else if (e.type === "regions-added") patch(p.id, (s) => ({ ...s, regions: [...s.regions, ...e.regions] }));
           else if (e.type === "recall") patch(p.id, (s) => ({ ...s, ps: e.notes }));
           else if (e.type === "patches") {
@@ -205,13 +346,43 @@ export function App() {
       } catch (err) {
         patch(p.id, (s) => ({ ...s, status: "error", error: String(err) }));
       } finally {
-        inflight.current.delete(key);
+        inflight.current.delete(flight);
       }
       void api.budget().then(setBudget);
       void api.memory(p.seriesId, NS, p.title).then(setMemory);
+      void loadCompare(p.id);
     },
-    [model, patch, inpaintOn, reading, withPage],
+    [model, patch, inpaintOn, reading, withPage, mode, NS, loadCompare],
   );
+
+  /**
+   * Translate pages in both modes, in reading order: the "after" needs the pages before the open one
+   * to build its ledger. Spends for every page twice, so the cost is shown first.
+   */
+  const runCompare = async (list: PageInfo[]) => {
+    if (!page) return;
+    const usd = perPage !== undefined ? ` Ước tính ~$${(perPage * list.length * 2).toFixed(4)}.` : "";
+    if (!confirm(`Dịch ${list.length} trang ở cả hai chế độ (trước và sau).${usd} Tiếp tục?`)) return;
+    for (const m of ["off", "team"] as const) {
+      for (const [i, p] of list.entries()) {
+        setComparing(`${m === "off" ? "Trước" : "Sau"}: trang ${i + 1}/${list.length}…`);
+        try {
+          await withPage(p.id, () => translateStream({ pageId: p.id, model, ns: nsOf(m), inpaint: false, reading, contextMode: m }, (e) => {
+            if (e.type === "error") setComparing(`Lỗi: ${friendlyError(e.message, e.code)}`);
+          }));
+        } catch (e) {
+          setComparing(`Lỗi: ${String(e)}`);
+          return;
+        }
+      }
+    }
+    setComparing("");
+    await loadCompare(page.id);
+    void api.budget().then(setBudget);
+    void api.memory(page.seriesId, NS, page.title).then(setMemory);
+    const { result, ms } = await api.cached(page.id, model, NS);
+    if (result) patch(page.id, () => ({ regions: result.regions, translations: result.translations, result, status: "cached", cacheMs: ms }));
+  };
 
   // Once the open page is ready, translate the next pages of the same chapter one after the
   // other (each uses the memory the previous one added), skipping pages already in the cache.
@@ -237,12 +408,25 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefetchOn, pageId, model, state.status, busyChapter]);
 
-  const openChapter = async (files: File[]) => {
-    const list = await collectPages(files);
-    if (!list.length) return setOpening("Không thấy ảnh nào (hỗ trợ JPG, PNG, WebP, ZIP)");
-    const title = window.prompt("Tên truyện (để nhớ nhân vật và xưng hô riêng cho bộ này):", guessTitle(files)) ?? "";
-    if (!title.trim()) return setOpening("");
-    const chapter = Number(window.prompt("Chương số:", "1") || "1") || 1;
+  /** Read the picked or dropped files, then ask for the series title in a sheet (nothing is uploaded yet). */
+  const stageChapter = async (files: File[], folder?: string) => {
+    if (!files.length) return;
+    setOpening("Đang đọc tệp…");
+    let list: PageFile[];
+    try {
+      list = await collectPages(files);
+    } catch (e) {
+      return setOpening(`Không mở được: ${(e as Error).message}`);
+    }
+    if (!list.length) return setOpening("Không thấy ảnh nào. Hỗ trợ JPG, PNG, WebP và ZIP.");
+    setOpening("");
+    // A folder or ZIP name is a good title guess; the first of several loose images ("p01") is not.
+    const named = folder ?? (files.length === 1 || files[0]!.webkitRelativePath ? guessTitle(files) : "");
+    setPendingChapter({ list, title: named });
+  };
+
+  const openChapter = async (list: PageFile[], title: string, chapter: number) => {
+    setPendingChapter(undefined);
     const added: PageInfo[] = [];
     try {
       for (const [i, f] of list.entries()) {
@@ -263,9 +447,18 @@ export function App() {
 
   const modelInfo = models.find((m) => m.id === model);
   const perPage = modelInfo ? estimatePageUsd(modelInfo) : undefined;
+  const chapterUsd = perPage !== undefined && seriesPages.length ? perPage * seriesPages.length : undefined;
+  const translated = state.status === "done" || state.status === "cached";
+  const working = state.status === "detecting" || state.status === "translating";
 
   const translateChapter = async () => {
     if (!page) return;
+    const cost = budget?.share
+      ? ` Dùng ${seriesPages.length} trong ${budget.share.pagesLeft} trang còn lại hôm nay.`
+      : chapterUsd !== undefined
+        ? ` Ước tính ~$${chapterUsd.toFixed(4)}.`
+        : "";
+    if (!confirm(`Dịch lần lượt ${seriesPages.length} trang của “${page.title}”, kể cả trang đã dịch.${cost} Tiếp tục?`)) return;
     setBusyChapter(true);
     for (const p of pages.filter((x) => x.seriesId === page.seriesId)) {
       setPageId(p.id);
@@ -285,6 +478,8 @@ export function App() {
   const selPs = selected ? psNotes.find((n) => n.regionId === selected) : undefined;
   const ordered = [...state.regions].sort((a, b) => (translations[a.id]?.seq ?? 999 + a.order) - (translations[b.id]?.seq ?? 999 + b.order));
   const series = memory;
+  const scene = mode === "team" ? (state.result?.scene ?? state.scene) : undefined;
+  const flagged = Object.values(state.translations).filter((t) => t.needsReview).length;
 
   const patchKey = `${pageId}|${model}`;
   const requestInpaint = useCallback(
@@ -302,7 +497,13 @@ export function App() {
         setPatches((all) => ({ ...all, [key]: { ...all[key], ...loaded } }));
         setInpaintInfo((m) => ({ ...m, [key]: `Đã vẽ lại nền cho ${res.patches.length} vùng trong ${res.ms} ms (trên máy, không tốn API)` }));
       } catch (e) {
-        setInpaintInfo((m) => ({ ...m, [key]: `Inpaint lỗi: ${String(e)}` }));
+        const missing = /ENOENT|no such file|not found|checksum/i.test(String(e));
+        setInpaintInfo((m) => ({
+          ...m,
+          [key]: missing
+            ? "Chưa có model vẽ lại nền trên máy này (chạy npm run models rồi mở lại server). Chữ trên nền tranh tạm giữ bản gốc."
+            : `Vẽ lại nền lỗi: ${String(e)}`,
+        }));
       }
     },
     [pageId, model, inpaintOn, withPage],
@@ -345,75 +546,155 @@ export function App() {
     );
 
   return (
-    <div className="app">
+    <div className={panelOpen ? "app" : "app no-panel"}>
       <header>
         <div className="brand">
-          <strong>Live translation</strong> <span>Nhật → Việt · {share ? "bản thử" : "demo M0"}</span>
+          <strong>Live translation</strong>
+          <span>{share ? "bản thử" : "MVP: xưng hô và hồi tưởng"}</span>
         </div>
-        <label>
-          Model{" "}
-          <select value={model} onChange={(e) => setModel(e.target.value)}>
-            {models.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.label}
-                {m.inUsd ? ` · $${m.inUsd}/$${m.outUsd} per 1M` : ""}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="primary" disabled={!page || state.status === "translating" || busyChapter} onClick={() => page && translate(page)}>
-          {state.status === "done" || state.status === "cached" ? "Dịch lại trang" : "Dịch trang"}
-        </button>
-        <button disabled={!page || busyChapter} onClick={translateChapter}>
-          Dịch cả chương (tuần tự, có bộ nhớ)
-        </button>
-        <button className={showOriginal ? "on" : ""} onClick={() => setShowOriginal((v) => !v)} title="Hoặc giữ phím Space">
-          {showOriginal ? "Đang xem bản gốc" : "Xem bản gốc"}
-        </button>
-        <label className="toggle">
-          <input type="checkbox" checked={inpaintOn} onChange={(e) => setInpaintOn(e.target.checked)} /> Xóa chữ trên tranh (inpaint)
-        </label>
-        <label title="OCR đọc chữ từng bóng trước rồi model chỉ dịch: rẻ hơn ~20–45% và nhanh hơn, đọc chữ Nhật đúng hơn (đo 22/10, docs/LOCAL-MODELS.md).">
-          Cách đọc trang{" "}
-          <select value={reading} onChange={(e) => setReading(e.target.value as ReadingMode)}>
-            <option value="ocr+thumb">OCR + ảnh nhỏ (mặc định)</option>
-            <option value="ocr">Chỉ OCR (nhanh nhất)</option>
-            <option value="image">Model tự đọc ảnh (cũ)</option>
-          </select>
-        </label>
-        <label title="Khi một câu nhắc lại chuyện cũ, ghi chú P/S chỉ chương/trang để đọc lại. Không bao giờ đè lên tranh; “Xem bản gốc” ẩn tất cả.">
-          P/S nhắc chuyện cũ{" "}
-          <select value={psMode} onChange={(e) => setPsMode(e.target.value as PsMode)}>
-            <option value="off">Tắt</option>
-            <option value="subtle">Kín đáo (chấm bấm xem)</option>
-            <option value="on">Hiện trong khe tranh</option>
-          </select>
-        </label>
-        <label className="toggle" title="Dịch sẵn các trang kế tiếp trong lúc bạn đọc, để lật trang là có ngay. Tốn credit cho cả trang chưa mở.">
-          <input type="checkbox" checked={prefetchOn} onChange={(e) => setPrefetchOn(e.target.checked)} /> Dịch trước {PREFETCH_PAGES} trang kế
-          {perPage !== undefined ? ` (~$${perPage.toFixed(4)}/trang)` : ""}
-        </label>
-        <span className="budget">
-          {budget?.share
-            ? `${budget.share.name} · còn ${budget.share.pagesLeft}/${budget.share.dailyPages} trang hôm nay`
-            : budget?.spentUsd !== undefined
-              ? `Đã dùng $${budget.spentUsd.toFixed(4)} / $${(budget.limitUsd ?? 0).toFixed(2)}`
-              : ""}
-        </span>
+        {page && (
+          <div className="where" title={page.id}>
+            <b>{page.title}</b>
+            <span>
+              Chương {page.position.chapter}, trang {page.position.page}
+            </span>
+          </div>
+        )}
+        <div className="contrast" role="group" aria-label="Quản lý ngữ cảnh" title="Cùng trang, cùng model. Đổi qua lại không dịch lại và không tính phí. Phím B.">
+          <button className={mode === "off" ? "on" : ""} aria-pressed={mode === "off"} onClick={() => setMode("off")}>
+            <small>Trước</small> Dịch thẳng
+          </button>
+          <button className={mode === "team" ? "on" : ""} aria-pressed={mode === "team"} onClick={() => setMode("team")}>
+            <small>Sau</small> Giải pháp nhóm
+          </button>
+        </div>
+        <div className="actions">
+          <button
+            className={translated ? "" : "primary"}
+            disabled={!page || working || busyChapter}
+            onClick={() => page && translate(page)}
+            title={perPage !== undefined ? `Khoảng $${perPage.toFixed(4)} mỗi trang` : undefined}
+          >
+            {translated ? "Dịch lại trang" : "Dịch trang"}
+          </button>
+          <button
+            disabled={!page || busyChapter}
+            onClick={translateChapter}
+            title="Dịch lần lượt từng trang của truyện này, trang sau dùng bộ nhớ của các trang trước"
+          >
+            {busyChapter
+              ? "Đang dịch cả chương…"
+              : `Cả chương (${seriesPages.length} trang${!budget?.share && chapterUsd !== undefined ? `, ~$${chapterUsd.toFixed(3)}` : ""})`}
+          </button>
+          <span className="budget">
+            {budget?.share
+              ? `${budget.share.name}: còn ${budget.share.pagesLeft}/${budget.share.dailyPages} trang hôm nay`
+              : budget?.spentUsd !== undefined
+                ? `Đã dùng $${budget.spentUsd.toFixed(4)} / $${(budget.limitUsd ?? 0).toFixed(2)}`
+                : ""}
+          </span>
+          <button
+            className={settingsOpen ? "settings-toggle on" : "settings-toggle"}
+            aria-expanded={settingsOpen}
+            aria-controls="settings"
+            onClick={() => setSettingsOpen((v) => !v)}
+          >
+            <Icon name="sliders" /> Cài đặt
+          </button>
+          <button className={panelOpen ? "on" : ""} aria-pressed={panelOpen} onClick={() => showPanel(!panelOpen)} title="Bóng thoại, so sánh, bộ nhớ truyện và số đo">
+            <Icon name="panel" /> Chi tiết
+          </button>
+        </div>
+        {settingsOpen && (
+          <div className="settings" id="settings" role="dialog" aria-label="Cài đặt">
+            <p className="settings-note">
+              Đổi cài đặt không tự dịch lại trang hay tính phí.
+              {budget?.share
+                ? ` ${budget.share.name}: còn ${budget.share.pagesLeft}/${budget.share.dailyPages} trang hôm nay.`
+                : budget?.spentUsd !== undefined
+                  ? ` Đã dùng $${budget.spentUsd.toFixed(4)} / $${(budget.limitUsd ?? 0).toFixed(2)}.`
+                  : ""}
+            </p>
+            <fieldset>
+              <legend>Dịch</legend>
+              <label>
+                Model
+                <select value={model} onChange={(e) => setModel(e.target.value)}>
+                  {models.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                      {m.inUsd ? ` · $${m.inUsd}/$${m.outUsd} per 1M` : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label title="OCR đọc chữ từng bóng trước rồi model chỉ dịch: rẻ hơn ~20–45% và nhanh hơn, đọc chữ Nhật đúng hơn (đo 22/10, docs/LOCAL-MODELS.md).">
+                Cách đọc trang
+                <select value={reading} onChange={(e) => setReading(e.target.value as ReadingMode)}>
+                  <option value="ocr+thumb">OCR + ảnh nhỏ (mặc định)</option>
+                  <option value="ocr">Chỉ OCR (nhanh nhất)</option>
+                  <option value="image">Model tự đọc ảnh (cũ)</option>
+                </select>
+              </label>
+              <label title="Mỗi chế độ có bộ nhớ và kết quả riêng. Đổi qua lại để xem trang dịch trước và sau; đổi chế độ không tự dịch lại.">
+                Quản lý ngữ cảnh
+                <select aria-label="Quản lý ngữ cảnh" value={mode} onChange={(e) => setMode(e.target.value as ContextMode)}>
+                  {(["off", "team", "flat"] as const).map((m) => (
+                    <option key={m} value={m}>
+                      {MODE_VI[m]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>Hiển thị</legend>
+              <label className="toggle">
+                <input type="checkbox" checked={inpaintOn} onChange={(e) => setInpaintOn(e.target.checked)} />
+                <span>
+                  Xóa chữ Nhật trên tranh
+                  <small>Vẽ lại nền ngay trên máy, không tốn API</small>
+                </span>
+              </label>
+              <label title="Khi một câu nhắc lại chuyện cũ, ghi chú P/S chỉ chương/trang để đọc lại. Không bao giờ đè lên tranh; “Xem bản gốc” ẩn tất cả.">
+                P/S nhắc chuyện cũ
+                <select value={psMode} onChange={(e) => setPsMode(e.target.value as PsMode)}>
+                  <option value="off">Tắt</option>
+                  <option value="subtle">Kín đáo (chấm bấm xem)</option>
+                  <option value="on">Hiện trong khe tranh</option>
+                </select>
+              </label>
+            </fieldset>
+            <hr />
+            <fieldset className="costly">
+              <legend>Tốn thêm credit</legend>
+              <label className="toggle">
+                <input type="checkbox" checked={prefetchOn} onChange={(e) => setPrefetchOn(e.target.checked)} />
+                <span>
+                  Dịch trước {PREFETCH_PAGES} trang kế
+                  <small>
+                    Lật trang là có ngay, nhưng tính phí cả trang chưa mở
+                    {perPage !== undefined ? ` (~$${perPage.toFixed(4)} mỗi trang)` : ""}
+                  </small>
+                </span>
+              </label>
+            </fieldset>
+          </div>
+        )}
       </header>
 
       <aside className="pages">
         <div className="open">
           <label className="button primary">
-            Mở chương (ảnh / ZIP)
-            <input type="file" multiple accept="image/*,.zip" hidden onChange={(e) => void openChapter([...(e.target.files ?? [])])} />
+            Mở chương
+            <input type="file" multiple accept="image/*,.zip" hidden onChange={(e) => void stageChapter([...(e.target.files ?? [])])} />
           </label>
           <label className="button">
             Mở thư mục
-            <input type="file" hidden {...({ webkitdirectory: "", directory: "" } as object)} onChange={(e) => void openChapter([...(e.target.files ?? [])])} />
+            <input type="file" hidden {...({ webkitdirectory: "", directory: "" } as object)} onChange={(e) => void stageChapter([...(e.target.files ?? [])])} />
           </label>
-          {opening && <small>{opening}</small>}
-          {share && !pages.length && <small>Mở một chương raw của bạn để bắt đầu. Ảnh không được lưu lại.</small>}
+          <small>Hoặc kéo thả ảnh, thư mục, ZIP vào cửa sổ.</small>
+          {opening && <small className="opening">{opening}</small>}
         </div>
         {groupBySeries(pages).map(([title, list]) => (
           <div key={title}>
@@ -421,9 +702,9 @@ export function App() {
             {list.map((p) => {
               const s = states[p.id]?.status;
               return (
-                <button key={p.id} className={p.id === pageId ? "page on" : "page"} onClick={() => setPageId(p.id)}>
-                  {p.id.startsWith("up:") ? `Ch.${p.position.chapter} · trang ${p.position.page}` : p.id} <small>tr.{p.position.page}</small>
-                  {s && s !== "idle" && <span className={`dot ${s}`} />}
+                <button key={p.id} className={p.id === pageId ? "page on" : "page"} onClick={() => setPageId(p.id)} title={p.id}>
+                  {list.some((x) => x.position.chapter !== p.position.chapter) ? `Ch.${p.position.chapter}, trang ${p.position.page}` : `Trang ${p.position.page}`}
+                  {s && s !== "idle" && <span className={`dot ${s}`} aria-label={STATUS_VI[s]} />}
                 </button>
               );
             })}
@@ -432,7 +713,20 @@ export function App() {
       </aside>
 
       <main>
-        {page && (
+        <div className={`progress ${state.status}`} aria-hidden={!working}>
+          {working && <i style={{ width: state.status === "translating" && state.regions.length ? `${(100 * Object.keys(state.translations).length) / state.regions.length}%` : undefined }} />}
+        </div>
+        {prevPage && (
+          <button className="turn prev" onClick={() => setPageId(prevPage.id)} aria-label="Trang trước" title="Trang trước (←)">
+            <Icon name="left" />
+          </button>
+        )}
+        {nextPage && (
+          <button className="turn next" onClick={() => setPageId(nextPage.id)} aria-label="Trang sau" title="Trang sau (→)">
+            <Icon name="right" />
+          </button>
+        )}
+        {page ? (
           <Viewer
             key={page.id}
             src={ownPages.current.get(page.id)?.url ?? api.imageUrl(page.id)}
@@ -441,27 +735,123 @@ export function App() {
             showOriginal={showOriginal}
             fontReady={fontReady}
             selected={selected}
-            onSelect={setSelected}
+            onSelect={(id) => {
+              setSelected(id);
+              if (id) {
+                setTab("bubbles");
+                if (!panelOpen) showPanel(true);
+              }
+            }}
             patches={inpaintOn ? patches[patchKey] : undefined}
             keep={keptArt[patchKey]}
-            onNeedInpaint={state.status === "done" || state.status === "cached" ? requestInpaint : undefined}
+            onNeedInpaint={translated ? requestInpaint : undefined}
             notes={psMode === "off" ? NO_NOTES : psNotes}
             psMode={psMode}
-          />
+            lens={lens}
+            contextMode={mode}
+            flashback={scene?.scene === "flashback"}
+            ratio={page.size.w && page.size.h ? page.size.w / page.size.h : undefined}
+          >
+            {state.status === "idle" && !showOriginal && (
+              <div className="cta">
+                <p>Trang này chưa dịch</p>
+                <button className="primary" disabled={busyChapter} onClick={() => translate(page)}>
+                  Dịch trang này
+                </button>
+                <small>
+                  {budget?.share
+                    ? `Còn ${budget.share.pagesLeft} trang miễn phí hôm nay`
+                    : perPage !== undefined
+                      ? `Khoảng $${perPage.toFixed(4)} cho trang này`
+                      : ""}
+                </small>
+              </div>
+            )}
+          </Viewer>
+        ) : (
+          <div className="empty">
+            <p>Thả một chương raw vào đây để đọc bằng tiếng Việt.</p>
+            <small>Ảnh JPG, PNG, WebP, cả thư mục hoặc ZIP. Mở chương không tự dịch.</small>
+          </div>
         )}
-        <div className={`status ${state.status}`}>
-          {statusText(state)}
-          {inpaintOn && inpaintInfo[patchKey] ? ` · ${inpaintInfo[patchKey]}` : ""}
-        </div>
+        {page && (
+          <div className="dock">
+            <button className="step" disabled={!prevPage} onClick={() => prevPage && setPageId(prevPage.id)} aria-label="Trang trước">
+              <Icon name="left" />
+            </button>
+            <span className="count" aria-label={`Trang ${at + 1} trên ${seriesPages.length}`}>
+              {at + 1} / {seriesPages.length}
+            </span>
+            <button className="step" disabled={!nextPage} onClick={() => nextPage && setPageId(nextPage.id)} aria-label="Trang sau">
+              <Icon name="right" />
+            </button>
+            <button className={showOriginal ? "on" : ""} aria-pressed={showOriginal} onClick={() => setShowOriginal((v) => !v)} title="Hoặc giữ phím Space">
+              {showOriginal ? "Đang xem bản gốc" : "Bản gốc"}
+            </button>
+            <button className={lens ? "on" : ""} aria-pressed={lens} onClick={() => showLens(!lens)} title="Ai nói với ai, cặp xưng hô và nguồn của cặp đó, trên từng bóng thoại. Phím X.">
+              Lớp xưng hô
+            </button>
+            {state.status === "error" && (
+              <button className="primary" onClick={() => translate(page)}>
+                Thử lại
+              </button>
+            )}
+          </div>
+        )}
+        {page && lens && !showOriginal && translated && (
+          <ol className="legend" aria-label="Thứ tự chọn cặp xưng hô">
+            {mode === "off" ? (
+              <li className="none">Dịch thẳng: mỗi trang dịch riêng, không có sổ xưng hô</li>
+            ) : (
+              (["locked", "ledger", "inferred", "neutral"] as const).map((s) => (
+                <li key={s} className={s}>
+                  {SOURCE_LEGEND[s]}
+                </li>
+              ))
+            )}
+          </ol>
+        )}
+        {scene && (
+          <div className={`scene ${scene.scene}`}>
+            <b>{scene.scene === "flashback" ? "Hồi tưởng" : "Hiện tại"}</b> · điểm {scene.score}
+            {scene.signals.length ? ` · ${scene.signals.map((s) => `${SIGNAL_VI[s.id]} ${s.points > 0 ? "+" : ""}${s.points}`).join(", ")}` : ""}
+            {!scene.textRead ? " · chưa đọc được chữ, chỉ chấm theo hình" : ""}
+            {scene.scene === "flashback" && <span className="gate">Dùng sổ xưng hô riêng của hồi tưởng; sổ hiện tại giữ nguyên.</span>}
+          </div>
+        )}
+        {page && !(state.status === "idle" && !showOriginal) && (
+          <div className={`status ${state.status}`} role="status">
+            {statusText(state)}
+            {inpaintOn && inpaintInfo[patchKey] ? ` · ${inpaintInfo[patchKey]}` : ""}
+          </div>
+        )}
       </main>
 
-      <section className="panel">
+      {pendingChapter && (
+        <ChapterSheet
+          list={pendingChapter.list}
+          title={pendingChapter.title}
+          onCancel={() => setPendingChapter(undefined)}
+          onOpen={(title, chapter) => void openChapter(pendingChapter.list, title, chapter)}
+        />
+      )}
+      {dropping && (
+        <div className="drop" aria-hidden>
+          <p>Thả để mở chương</p>
+          <small>Ảnh, thư mục hoặc ZIP. Chưa dịch cho tới khi bạn bấm.</small>
+        </div>
+      )}
+
+      <section className="panel" hidden={!panelOpen}>
         <nav>
           <button className={tab === "bubbles" ? "on" : ""} onClick={() => setTab("bubbles")}>
-            Bóng thoại ({Object.keys(state.translations).length}/{state.regions.length})
+            Bóng thoại ({Object.keys(state.translations).length}/{state.regions.length}){flagged ? ` · ${flagged} cần xem` : ""}
           </button>
-          <button className={tab === "memory" ? "on" : ""} onClick={() => setTab("memory")}>
-            Bộ nhớ truyện
+          <button className={tab === "compare" ? "on" : ""} onClick={() => setTab("compare")}>
+            So sánh trước/sau
+          </button>
+          <button className={tab === "memory" ? "on" : ""} onClick={() => setTab("memory")} title="Nhân vật, cách xưng hô theo từng chiều và câu hỏi về nhân vật">
+            Sổ xưng hô
             {series && series.entities.some((e) => e.status === "auto") ? " •" : ""}
           </button>
           <button className={tab === "metrics" ? "on" : ""} onClick={() => setTab("metrics")}>
@@ -489,6 +879,12 @@ export function App() {
                       {sel.t.style.length ? ` · ${sel.t.style.join(", ")}` : ""}
                       {sel.t.fixes.length ? ` · đã sửa tự động: ${sel.t.fixes.join(", ")}` : ""}
                     </div>
+                    {sel.t.choice && (
+                      <div className="meta">
+                        Cặp xưng hô: {pairText(sel.t.choice.self, sel.t.choice.address)} · {SOURCE_VI[sel.t.choice.source]} · độ tin cậy {sel.t.choice.confidence.toFixed(2)}
+                      </div>
+                    )}
+                    {sel.t.needsReview && <div className="review">[Needs Review] Chưa chắc ai nói với ai, đang dùng cặp trung tính. Hãy kiểm tra.</div>}
                   </>
                 )}
               </div>
@@ -502,6 +898,7 @@ export function App() {
                     <span>
                       <span className="ja">{t.ja}</span>
                       <span className="vi">{t.vi || <i>{ROLE_VI[t.role]}</i>}</span>
+                      {t.needsReview && <span className="review">[Needs Review]</span>}
                     </span>
                   ) : (
                     <span className="pending">đang chờ…</span>
@@ -522,12 +919,48 @@ export function App() {
           </div>
         )}
 
+        {tab === "compare" && (
+          <div className="list compare">
+            <p className="hint">
+              Cùng model, cùng trang. <b>Trước</b>: chỉ trang này, không nhớ gì. <b>Sau</b>: xác định thời gian trước khi dịch, sổ xưng hô riêng cho từng thời điểm, chọn cặp theo độ tin cậy.
+            </p>
+            <div className="actions">
+              <button disabled={!page || !!comparing} onClick={() => page && void runCompare([page])}>
+                So sánh trang này
+              </button>
+              <button
+                disabled={!page || !!comparing}
+                title="Dịch từ đầu truyện tới trang đang mở, để cột Sau có sổ xưng hô thật"
+                onClick={() => page && void runCompare(pages.filter((x) => x.seriesId === page.seriesId && (x.position.chapter < page.position.chapter || (x.position.chapter === page.position.chapter && x.position.page <= page.position.page))))}
+              >
+                So sánh từ đầu truyện tới đây
+              </button>
+              {comparing && <small>{comparing}</small>}
+            </div>
+            <Compare before={compare?.pageId === pageId ? compare.off : undefined} after={compare?.pageId === pageId ? compare.team : undefined} />
+          </div>
+        )}
+
         {tab === "memory" && series && (
           <div className="list memory">
             <p className="hint">
               Chỉ gồm những gì đã đọc tới trang hiện tại. Tên AI đề xuất cần bạn xác nhận; tên đã khóa luôn được ưu tiên.
             </p>
             {series.entities.length === 0 && <p className="hint">Chưa có gì — dịch một trang để bắt đầu.</p>}
+            {series.address.length > 0 && (
+              <>
+                <h5>Xưng hô theo chiều</h5>
+                <p className="hint">Mỗi dòng chỉ một chiều A → B; chiều B → A không bao giờ tự suy ra.</p>
+              </>
+            )}
+            {series.address.map((a, i) => (
+              <div key={i} className="addr">
+                {mode === "team" && <span className={`frame ${a.frame ? "flashback" : "present"}`}>{frameVi(a.frame)}</span>} {a.from} → {a.to}: gọi “{a.call ?? "?"}” · tự xưng “{a.selfVi ?? "?"}” · gọi người kia “{a.addressVi ?? "?"}”{" "}
+                <span className="badge">
+                  {a.status !== "auto" ? "bạn đã chốt" : a.conflicts ? `mơ hồ (${a.conflicts} trang khác)` : (a.count ?? 1) < 2 ? "AI đoán (1 trang)" : `khá chắc (${a.count} trang)`}
+                </span>
+              </div>
+            ))}
             {questions.length > 0 && <h5>Ai là ai? (chạm một lần, áp dụng cho cả bộ)</h5>}
             {questions.map((q) => {
               const [a, b] = q.who.map((w) => w.vi);
@@ -627,15 +1060,6 @@ export function App() {
                 </div>
               </div>
             ))}
-            {series.address.length > 0 && <h5>Xưng hô theo chiều</h5>}
-            {series.address.map((a, i) => (
-              <div key={i} className="addr">
-                {a.from} → {a.to}: gọi “{a.call ?? "?"}” · tự xưng “{a.selfVi ?? "?"}” · gọi người kia “{a.addressVi ?? "?"}”{" "}
-                <span className="badge">
-                  {a.status !== "auto" ? "bạn đã chốt" : a.conflicts ? `mơ hồ (${a.conflicts} trang khác)` : (a.count ?? 1) < 2 ? "AI đoán (1 trang)" : `khá chắc (${a.count} trang)`}
-                </span>
-              </div>
-            ))}
             {series.recent.length > 0 && (
               <>
                 <h5>Thoại gần nhất ({series.recent.length})</h5>
@@ -694,6 +1118,73 @@ export function App() {
   );
 }
 
+/** The same page translated without and with the group's context management, line by line. */
+function Compare({ before, after }: { before?: PageResult | null; after?: PageResult | null }) {
+  if (!before && !after) return <p className="hint">Chưa có bản dịch để so sánh. Bấm một nút ở trên.</p>;
+  const a = after ?? before!;
+  const rows = [...a.regions].sort((x, y) => (a.translations[x.id]?.seq ?? 999) - (a.translations[y.id]?.seq ?? 999));
+  // The two runs read the page separately: pair the lines by where they sit, not by their ids.
+  const match = (r: TextRegion) => {
+    if (!before) return undefined;
+    const c = before.regions.find((o) => Math.abs(o.box.x - r.box.x) + Math.abs(o.box.y - r.box.y) < 24);
+    return c ? before.translations[c.id] : undefined;
+  };
+  const changed = rows.filter((r) => {
+    const t = a.translations[r.id];
+    const b = match(r);
+    return t && b && t.vi !== b.vi;
+  }).length;
+  const review = Object.values(a.translations).filter((t) => t.needsReview).length;
+  return (
+    <>
+      {after?.scene && (
+        <div className={`scene ${after.scene.scene}`}>
+          <b>{after.scene.scene === "flashback" ? "Phát hiện hồi tưởng" : "Hiện tại"}</b> · điểm {after.scene.score}
+          {after.scene.signals.length ? ` · ${after.scene.signals.map((s) => `${SIGNAL_VI[s.id]} ${s.points > 0 ? "+" : ""}${s.points} (${s.evidence})`).join(", ")}` : ""}
+        </div>
+      )}
+      <p className="hint">
+        {before && after ? `${changed}/${rows.length} dòng khác nhau · ` : ""}
+        {review} dòng [Needs Review]
+        {!before ? " · chưa có bản Trước" : ""}
+        {!after ? " · chưa có bản Sau" : ""}
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Tiếng Nhật</th>
+            <th>Trước</th>
+            <th>Sau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => {
+            const t = a.translations[r.id];
+            if (!t || t.role === "none") return null;
+            const b = match(r);
+            const v = after ? t : undefined;
+            return (
+              <tr key={r.id} className={b && v && b.vi !== v.vi ? "diff" : ""}>
+                <td className="ja">{t.ja}</td>
+                <td>{b?.vi ?? "—"}</td>
+                <td>
+                  {v?.vi ?? "—"}
+                  {v?.choice && (
+                    <small>
+                      {pairText(v.choice.self, v.choice.address)} · {SOURCE_VI[v.choice.source]}
+                    </small>
+                  )}
+                  {v?.needsReview && <span className="review">[Needs Review]</span>}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
 function Viewer(props: {
   src: string;
   regions: TextRegion[];
@@ -707,9 +1198,46 @@ function Viewer(props: {
   onNeedInpaint?: (ids: string[]) => void;
   notes: RecallNote[];
   psMode: PsMode;
+  /** Address layer: a tag over each spoken line with who → whom, the pair and its source. */
+  lens?: boolean;
+  contextMode?: ContextMode;
+  /** The page was placed in a flashback: its edge turns brass. */
+  flashback?: boolean;
+  /** Width / height of the page, known before the image loads, so the frame keeps its shape. */
+  ratio?: number;
+  /** Shown over the page (the "translate this page" card). */
+  children?: React.ReactNode;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [img, setImg] = useState<HTMLImageElement>();
+  // The seam: left of it the exact source page, right of it the lettered translation (percent of width).
+  const [wipe, setWipe] = useState(0);
+  const [held, setHeld] = useState(false);
+  const dragging = useRef(false);
+  const canWipe = !!img && !props.showOriginal && Object.keys(props.translations).length > 0;
+  const wipeTo = (clientX: number) => {
+    const r = stageRef.current?.getBoundingClientRect();
+    if (r?.width) setWipe(Math.max(0, Math.min(100, ((clientX - r.left) / r.width) * 100)));
+  };
+  // Once per visit, the seam nudges into the page and back so readers see it can be pulled.
+  useEffect(() => {
+    if (!canWipe || seamHinted || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    seamHinted = true;
+    let frame = 0;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 1400);
+      if (!dragging.current) setWipe(k < 1 ? 18 * Math.sin(Math.PI * k) ** 2 : 0);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    const start = setTimeout(() => (frame = requestAnimationFrame(step)), 500);
+    return () => {
+      clearTimeout(start);
+      cancelAnimationFrame(frame);
+      if (!dragging.current) setWipe(0);
+    };
+  }, [canWipe]);
   const [renders, setRenders] = useState<RegionRender[]>([]);
   const [placed, setPlaced] = useState<NotePlacement[]>([]);
   const [openPs, setOpenPs] = useState<string>();
@@ -783,9 +1311,17 @@ function Viewer(props: {
   // SFX and title lettering stay part of the art (tap to read); text on art shows a
   // small pending dot only until its reconstructed background arrives.
   const markers = renders.filter((r) => r.status === "needs-inpaint" || r.status === "sfx" || r.status === "skipped");
+  const seamAt = canWipe ? wipe : 0;
   return (
     <div className="viewer">
-      <div className="stage">
+      <div
+        className={`stage${held ? " wiping" : ""}${props.flashback && !props.showOriginal ? " flashback" : ""}`}
+        ref={stageRef}
+        style={{ "--ratio": img ? img.naturalWidth / img.naturalHeight : (props.ratio ?? 0.7) } as React.CSSProperties}
+      >
+        {/* The exact source sits under the lettered layer and shows wherever the seam uncovers it. */}
+        {canWipe && <img className="source" src={props.src} alt="" draggable={false} />}
+        <div className="lettered" style={seamAt > 0 ? { clipPath: `inset(0 0 0 ${seamAt}%)` } : undefined}>
         <canvas ref={canvasRef} onClick={onClick} />
         {!props.showOriginal &&
           markers.map((m) => {
@@ -834,10 +1370,85 @@ function Viewer(props: {
               />
             );
           })()}
+        {props.lens &&
+          !props.showOriginal &&
+          img &&
+          props.regions.map((r) => {
+            const t = props.translations[r.id];
+            if (!t || !(t.role === "dialogue" || t.role === "thought")) return null;
+            const b = r.bubble ?? r.box;
+            const src: AddressSource = props.contextMode === "off" ? "none" : t.needsReview ? "neutral" : (t.choice?.source ?? "none");
+            const pair = t.choice ? pairText(t.choice.self, t.choice.address) : t.pair ? pairText(t.pair.self, t.pair.address) : undefined;
+            const who = `${person(t.speaker)} → ${person(t.to)}`;
+            const near = b.y / h < 0.04; // no room above: tuck the tag inside the bubble's top
+            return (
+              <button
+                key={`addr-${r.id}`}
+                className={`addr-tag ${src}${near ? " inside" : ""}${props.selected === r.id ? " on" : ""}`}
+                style={{ left: `${(b.x / w) * 100}%`, top: `${(b.y / h) * 100}%` }}
+                onClick={() => props.onSelect(r.id)}
+                title={`${who}${pair ? `, xưng hô ${pair}` : ""}. ${SOURCE_LEGEND[src]}.`}
+              >
+                <span className="pair">{pair ?? (props.contextMode === "off" ? "không ngữ cảnh" : "chưa có cặp")}</span>
+                <span className="who">{who}</span>
+              </button>
+            );
+          })}
+        </div>
+        {canWipe && (
+          <div
+            className={`seam${seamAt > 0 ? " open" : ""}`}
+            style={{ left: `${seamAt}%` }}
+            role="slider"
+            tabIndex={0}
+            aria-label="Kéo để so bản dịch với bản gốc tiếng Nhật"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(seamAt)}
+            aria-valuetext={seamAt > 0 ? `${Math.round(seamAt)}% bản gốc bên trái` : "Toàn bộ bản dịch"}
+            title="Kéo để so với bản gốc · bấm đúp để thu lại"
+            onPointerDown={(e) => {
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* the drag still works while the pointer stays over the seam */
+              }
+              dragging.current = true;
+              setHeld(true);
+            }}
+            onPointerMove={(e) => dragging.current && wipeTo(e.clientX)}
+            onPointerUp={() => {
+              dragging.current = false;
+              setHeld(false);
+            }}
+            onPointerCancel={() => {
+              dragging.current = false;
+              setHeld(false);
+            }}
+            onDoubleClick={() => setWipe(0)}
+            onKeyDown={(e) => {
+              const by = e.shiftKey ? 20 : 5;
+              const next = { ArrowRight: seamAt + by, ArrowLeft: seamAt - by, Home: 0, End: 100, Escape: 0 }[e.key];
+              if (next === undefined) return;
+              e.preventDefault();
+              e.stopPropagation(); // the arrows move the seam here, not the page
+              setWipe(Math.max(0, Math.min(100, next)));
+            }}
+          >
+            <span className="grip">
+              <span lang="ja">原文</span>
+              <span>Việt</span>
+            </span>
+          </div>
+        )}
+        {props.children}
       </div>
     </div>
   );
 }
+
+/** Set once the seam has shown itself, so it nudges only on the first translated page of a visit. */
+let seamHinted = false;
 
 /** Decode reconstructed-background patches (data URLs) into drawable images. */
 async function loadPatchImages(
@@ -897,4 +1508,108 @@ function groupBySeries(pages: PageInfo[]): Array<[string, PageInfo[]]> {
   const m = new Map<string, PageInfo[]>();
   for (const p of pages) m.set(p.title, [...(m.get(p.title) ?? []), p]);
   return [...m.entries()];
+}
+
+const STATUS_VI: Record<Status, string> = {
+  idle: "Chưa dịch",
+  cached: "Đã dịch",
+  detecting: "Đang dịch",
+  translating: "Đang dịch",
+  done: "Đã dịch",
+  error: "Lỗi",
+};
+
+/** Keys go to the page (turning, Space peek) unless the reader is typing or moving the seam. */
+function isTyping(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest("input, textarea, select, [contenteditable], [role=slider]");
+}
+
+/** Per-browser view preferences; storage may be blocked, so reads and writes never throw. */
+const PANEL_PREF = "lt.panel";
+const LENS_PREF = "lt.lens";
+function readPref(key: string): boolean | undefined {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? undefined : v === "1";
+  } catch {
+    return undefined;
+  }
+}
+function writePref(key: string, on: boolean) {
+  try {
+    localStorage.setItem(key, on ? "1" : "0");
+  } catch {
+    /* view preference only */
+  }
+}
+
+function Icon({ name }: { name: "sliders" | "panel" | "left" | "right" }) {
+  const d = {
+    sliders: "M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4",
+    panel: "M4 5h16v14H4zM14 5v14",
+    left: "M15 5l-7 7 7 7",
+    right: "M9 5l7 7-7 7",
+  }[name];
+  return (
+    <svg className="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+}
+
+/** Name the series and chapter before anything is uploaded; the first pages are shown to confirm the order. */
+function ChapterSheet(props: { list: PageFile[]; title: string; onCancel: () => void; onOpen: (title: string, chapter: number) => void }) {
+  const [thumbs, setThumbs] = useState<string[]>([]);
+  useEffect(() => {
+    const urls = props.list.slice(0, 5).map((f) => URL.createObjectURL(f.blob));
+    setThumbs(urls);
+    return () => urls.forEach((u) => URL.revokeObjectURL(u));
+  }, [props.list]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => e.key === "Escape" && props.onCancel();
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [props.onCancel]);
+  const n = props.list.length;
+  return (
+    <div className="sheet-backdrop" onPointerDown={(e) => e.target === e.currentTarget && props.onCancel()}>
+      <form
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="sheet-title"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const data = new FormData(e.currentTarget);
+          const title = String(data.get("title") ?? "").trim();
+          if (title) props.onOpen(title, Math.max(1, Number(data.get("chapter")) || 1));
+        }}
+      >
+        <h2 id="sheet-title">Mở chương mới</h2>
+        <div className="thumbs">
+          {thumbs.map((u, i) => (
+            <img key={u} src={u} alt={`Trang ${i + 1}`} />
+          ))}
+          {n > thumbs.length && <span>+{n - thumbs.length}</span>}
+        </div>
+        <p className="sheet-count">{n} trang, xếp theo tên tệp</p>
+        <label>
+          Tên truyện
+          <input name="title" defaultValue={props.title} placeholder="Ví dụ: Yotsuba to!" required autoFocus />
+          <small>Nhân vật và cách xưng hô được nhớ riêng cho từng truyện.</small>
+        </label>
+        <label>
+          Chương số
+          <input name="chapter" type="number" min={1} defaultValue={1} inputMode="numeric" />
+        </label>
+        <div className="sheet-actions">
+          <button type="button" onClick={props.onCancel}>
+            Hủy
+          </button>
+          <button className="primary">Mở {n} trang</button>
+        </div>
+        <p className="fine">Mở chương chưa dịch và chưa tính phí. Ảnh chỉ nằm trong bộ nhớ máy chủ khi bạn đọc, không lưu xuống đĩa.</p>
+      </form>
+    </div>
+  );
 }

@@ -1,0 +1,73 @@
+- generic [ref=f3e3]:
+  - navigation "Bộ truyện" [ref=f3e4]:
+    - generic [ref=f3e5]: Manga Ja → Vi
+    - generic [ref=f3e6]:
+      - generic [ref=f3e7]:
+        - heading "OpenMantra" [level=2] [ref=f3e8]
+        - button "Tojime no siora 46 trang" [ref=f3e9] [cursor=pointer]:
+          - generic [ref=f3e12]: Tojime no siora
+          - generic "46 trang" [ref=f3e13]: "46"
+        - button "Balloon dream 38 trang" [ref=f3e14] [cursor=pointer]:
+          - generic [ref=f3e17]: Balloon dream
+          - generic "38 trang" [ref=f3e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=f3e19] [cursor=pointer]:
+          - generic [ref=f3e22]: Tencho isoro
+          - generic "40 trang" [ref=f3e23]: "40"
+        - button "Boureisougi 36 trang" [ref=f3e24] [cursor=pointer]:
+          - generic [ref=f3e27]: Boureisougi
+          - generic "36 trang" [ref=f3e28]: "36"
+        - button "Rasetugari 54 trang" [ref=f3e29] [cursor=pointer]:
+          - generic [ref=f3e32]: Rasetugari
+          - generic "54 trang" [ref=f3e33]: "54"
+      - generic [ref=f3e34]:
+        - heading "Manga109" [level=2] [ref=f3e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=f3e36] [cursor=pointer]:
+          - generic [ref=f3e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=f3e40]: "40"
+        - button "Hamlet 40 trang" [ref=f3e41] [cursor=pointer]:
+          - generic [ref=f3e44]: Hamlet
+          - generic "40 trang" [ref=f3e45]: "40"
+        - button "PrismHeart 40 trang" [ref=f3e46] [cursor=pointer]:
+          - generic [ref=f3e49]: PrismHeart
+          - generic "40 trang" [ref=f3e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=f3e51] [cursor=pointer]:
+          - generic [ref=f3e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=f3e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=f3e56] [cursor=pointer]:
+          - generic [ref=f3e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=f3e60]: "40"
+      - generic [ref=f3e61]:
+        - heading "Tải lên" [level=2] [ref=f3e62]
+        - generic [ref=f3e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=f3e64] [cursor=pointer]:
+            - generic [ref=f3e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=f3e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=f3e69] [cursor=pointer]
+    - generic [ref=f3e73]:
+      - button "Tải trang lên" [ref=f3e76] [cursor=pointer]
+      - generic [ref=f3e77]:
+        - generic [ref=f3e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=f3e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=f3e82] [cursor=pointer]
+  - generic [ref=f3e86]:
+    - banner [ref=f3e87]:
+      - button "Đóng thanh bên" [expanded] [ref=f3e88] [cursor=pointer]
+      - button "Trang trước" [disabled] [ref=f3e92]
+      - button "Trang sau" [disabled] [ref=f3e95]
+      - heading "Chưa chọn bộ truyện" [level=1] [ref=f3e99]
+      - generic [ref=f3e100]:
+        - group "Chế độ xem" [ref=f3e101]:
+          - button "Đọc" [pressed] [ref=f3e102] [cursor=pointer]
+          - button "So sánh" [ref=f3e103] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=f3e104] [cursor=pointer]
+          - button "Số liệu" [ref=f3e105] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [disabled] [ref=f3e106] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=f3e109] [cursor=pointer]': "?"
+        - switch "Khám phá" [checked] [ref=f3e110] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=f3e112] [cursor=pointer]
+    - alert
+    - main [ref=f3e115]:
+      - paragraph [ref=f3e116]: Chọn một bộ truyện ở thanh bên.
+  - complementary "Lời thoại" [ref=f3e117]:
+    - heading "Lời thoại" [level=2] [ref=f3e119]
+    - paragraph [ref=f3e121]: Chưa có trang nào được mở.

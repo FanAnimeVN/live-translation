@@ -1,4 +1,4 @@
-import type { CastAnswer, CastQuestion, PageResult, ReadingPosition, SeriesMemory, TranslateEvent, EntryStatus } from "@lt/core";
+import type { CastAnswer, CastQuestion, ContextMode, PageResult, ReadingPosition, SeriesMemory, TranslateEvent, EntryStatus } from "@lt/core";
 
 export interface PageInfo {
   id: string;
@@ -82,7 +82,7 @@ export type ReadingMode = "ocr+thumb" | "ocr" | "image";
 
 /** POST /api/translate and dispatch each NDJSON event as it streams in. */
 export async function translateStream(
-  body: { pageId: string; model: string; ns: string; inpaint?: boolean; reading?: ReadingMode },
+  body: { pageId: string; model: string; ns: string; inpaint?: boolean; reading?: ReadingMode; contextMode?: ContextMode },
   onEvent: (e: TranslateEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {

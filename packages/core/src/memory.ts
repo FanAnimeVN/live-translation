@@ -1,4 +1,4 @@
-import type { NameKind, PageNotes, ReadingPosition, RegionTranslation } from "./types";
+import type { NameKind, PageNotes, ReadingPosition, RegionTranslation, TimeEntry } from "./types";
 
 export type EntryStatus = "auto" | "confirmed" | "locked" | "rejected";
 /** Where a remembered fact came from. Reader > page evidence > summary > metadata. */
@@ -67,6 +67,8 @@ export interface MemoryAddress {
   conflicts?: number;
   /** Earlier values when the reader changed the rule. */
   history?: Array<{ at: string; selfVi?: string; addressVi?: string; status: EntryStatus }>;
+  /** Time frame the rule belongs to; absent means the present. */
+  frame?: string;
 }
 
 export interface RecentLine {
@@ -77,6 +79,8 @@ export interface RecentLine {
   ja: string;
   vi: string;
   pos: ReadingPosition;
+  /** Time frame of the page; absent means the present. */
+  frame?: string;
 }
 
 export interface SeriesProfile {
@@ -211,6 +215,8 @@ export interface SeriesMemory {
   metadata?: SeriesMetadata;
   /** Cast questions already put to the reader (cast.ts), so none is asked twice. */
   asked?: Array<{ id: string; at: ReadingPosition; answer: string }>;
+  /** Present or flashback, page by page ("team" mode). Keyed by page so re-reading gets the same frames. */
+  timeline?: TimeEntry[];
   updatedAt: string;
 }
 
@@ -289,8 +295,11 @@ export function mergePage(
   pos: ReadingPosition,
   notes: PageNotes,
   translations: RegionTranslation[],
+  /** The page's place on the timeline ("team" mode): its rules and lines stay in its time frame. */
+  time?: TimeEntry,
 ): { memory: SeriesMemory; proposals: MemoryEntity[] } {
   const now = new Date().toISOString();
+  const frame = time && time.scene === "flashback" ? time.frame : undefined;
   const entities = mem.entities.map((e) => ({ ...e, evidence: [...e.evidence] }));
   const proposals: MemoryEntity[] = [];
   for (const n of notes.names) {
@@ -355,7 +364,7 @@ export function mergePage(
     const a = { ...note, from: resolveName(ents, note.from), to: resolveName(ents, note.to) };
     if (!isNamed(a.from) || !isNamed(a.to)) continue;
     const ev: Evidence = { pageId, regionId: a.evidence, pos };
-    const existing = address.find((x) => x.from === a.from && x.to === a.to);
+    const existing = address.find((x) => x.from === a.from && x.to === a.to && x.frame === frame);
     if (existing) {
       const agrees = (x?: string, y?: string) => !x || !y || x === y;
       const same = agrees(a.self_vi, existing.selfVi) && agrees(a.address_vi, existing.addressVi);
@@ -380,13 +389,14 @@ export function mergePage(
       evidence: [ev],
       source: "page",
       count: 1,
+      ...(frame && { frame }),
     });
   }
 
   const lines: RecentLine[] = translations
     .filter((t) => t.role !== "none" && t.role !== "decorative" && (t.ja || t.vi))
     .sort((a, b) => a.seq - b.seq)
-    .map((t) => ({ pageId, regionId: t.id, speaker: resolveName(ents, t.speaker), to: resolveName(ents, t.to), ja: t.ja, vi: t.vi, pos }));
+    .map((t) => ({ pageId, regionId: t.id, speaker: resolveName(ents, t.speaker), to: resolveName(ents, t.to), ja: t.ja, vi: t.vi, pos, ...(frame && { frame }) }));
   const recent = [...bound.recent.filter((r) => r.pageId !== pageId), ...lines].slice(-RECENT_LIMIT);
   const pending = [...(bound.pending ?? []).filter((r) => r.pageId !== pageId), ...lines].slice(-PENDING_LIMIT);
 
@@ -396,7 +406,8 @@ export function mergePage(
       ? { genres: notes.series.genres, tone: notes.series.tone, setting: notes.series.setting, source: "page" as const }
       : undefined);
 
-  return { memory: { ...mem, entities: ents, address, recent, pending, profile, updatedAt: now }, proposals };
+  const timeline = time ? [...(mem.timeline ?? []).filter((e) => e.pageId !== pageId), time] : mem.timeline;
+  return { memory: { ...mem, entities: ents, address, recent, pending, profile, ...(timeline && { timeline }), updatedAt: now }, proposals };
 }
 
 export function setEntityStatus(mem: SeriesMemory, ja: string, status: EntryStatus, vi?: string): SeriesMemory {
@@ -483,10 +494,13 @@ export function applyMemoryUpdate(
   }
 
   const address = mem.address.map((a) => ({ ...a }));
+  const frameOf = new Map((mem.pending ?? []).map((l) => [`${l.pageId}:${l.regionId}`, l.frame]));
   for (const raw of u.address ?? []) {
     const a = { ...raw, from: resolveName(mem.entities, raw.from), to: resolveName(mem.entities, raw.to) };
     if (!isNamed(a.from) || !isNamed(a.to)) continue;
-    const ex = address.find((x) => x.from === a.from && x.to === a.to);
+    // A rule read from flashback lines stays in that flashback.
+    const frame = (a.evidence ?? []).map((ref) => frameOf.get(ref)).find(Boolean);
+    const ex = address.find((x) => x.from === a.from && x.to === a.to && x.frame === frame);
     if (ex) {
       if (ex.status === "auto") {
         ex.selfVi ??= a.self_vi;
@@ -497,7 +511,7 @@ export function applyMemoryUpdate(
     }
     const ev = evidenceOf(a.evidence);
     if (!ev.length) continue; // a rule needs evidence from pages already read
-    address.push({ from: a.from, to: a.to, call: a.call, selfVi: a.self_vi, addressVi: a.address_vi, status: "auto", knownFrom: ev[0].pos, evidence: ev, source: "summary", count: 1 });
+    address.push({ from: a.from, to: a.to, call: a.call, selfVi: a.self_vi, addressVi: a.address_vi, status: "auto", knownFrom: ev[0].pos, evidence: ev, source: "summary", count: 1, ...(frame && { frame }) });
   }
 
   const fresh: StoryEvent[] = (u.events ?? [])
@@ -817,6 +831,8 @@ export interface VolatileOptions {
   recentLines?: number;
   /** Token cap for L0 inside the volatile budget. */
   recentTokens?: number;
+  /** Only lines of this time frame ("team" mode); absent: every line. */
+  frame?: string;
 }
 
 /**
@@ -871,7 +887,7 @@ const RANK: Record<EntryStatus, number> = { locked: 0, confirmed: 1, auto: 2, re
  * glossary). Changes rarely, so it sits in the cached prefix. Only what is known at
  * or before `pos` is included; metadata characters appear once they have been seen.
  */
-export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens = MEMORY_BUDGET.stable): string {
+export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens = MEMORY_BUDGET.stable, frame?: string): string {
   const head: string[] = [];
   const p = mem.profile;
   if (p) {
@@ -912,7 +928,8 @@ export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens
   const addrLine = (a: MemoryAddress) =>
     `- ${a.from} → ${a.to}: ${a.call ? `calls "${a.call}"; ` : ""}self "${a.selfVi ?? "?"}", addresses as "${a.addressVi ?? "?"}"` +
     ` {${a.status}${a.count && a.count > 1 ? `, seen ${a.count}×` : ""}${confidence(a)}${names.has(a.from) && names.has(a.to) ? "" : ", partial"}}`;
-  const matrix = mem.address.filter((a) => a.status !== "rejected" && atOrBefore(a.knownFrom, pos));
+  const inFrame = (f?: string) => frame === undefined || (f ?? "present") === frame;
+  const matrix = mem.address.filter((a) => a.status !== "rejected" && atOrBefore(a.knownFrom, pos) && inFrame(a.frame));
   const recentJa = [...(mem.pending ?? []), ...mem.recent].filter((l) => atOrBefore(l.pos, pos)).map((l) => l.ja).join(" ");
   const terms = known.filter((e) => e.kind !== "character");
 
@@ -1017,7 +1034,7 @@ export function volatileContext(mem: SeriesMemory, pos: ReadingPosition, maxToke
   const recentCap = Math.min(opts.recentTokens ?? VOLATILE_PARTS.recent, maxTokens - used - estimateTokens(RECENT_HEAD) - 2);
   const lines: string[] = [];
   let recentUsed = 0;
-  for (const r of mem.recent.filter((l) => atOrBefore(l.pos, pos)).reverse()) {
+  for (const r of mem.recent.filter((l) => atOrBefore(l.pos, pos) && (opts.frame === undefined || (l.frame ?? "present") === opts.frame)).reverse()) {
     if (lines.length >= k) break;
     const line = `- [${r.speaker}${r.to && r.to !== "unknown" ? `→${r.to}` : ""}] ${r.ja} => ${r.vi}`;
     const t = estimateTokens(line);

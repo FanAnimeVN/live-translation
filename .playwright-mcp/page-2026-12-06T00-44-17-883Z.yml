@@ -1,0 +1,10 @@
+- generic [ref=e4]:
+  - banner [ref=e5]:
+    - button "Mở thanh bên" [ref=e6] [cursor=pointer]
+    - button "Trang trước" [disabled] [ref=e10]
+    - button "Trang sau" [disabled] [ref=e13]
+    - heading "Chưa chọn bộ truyện" [level=1] [ref=e17]
+    - switch "Khám phá" [ref=e19] [cursor=pointer]
+  - alert
+  - main [ref=e21]:
+    - paragraph [ref=e22]: Chọn một bộ truyện ở thanh bên.

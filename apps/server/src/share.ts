@@ -98,5 +98,6 @@ export const currentInvite = (c: Context): Invite | undefined => (SHARE ? (c.get
 /** Memory/results namespace: the client's choice on the team's server, one per invite in share mode. */
 export const nsFor = (c: Context, given?: string) => {
   const inv = currentInvite(c);
-  return inv ? `share-${inv.code}` : (given ?? "demo");
+  // The before/after modes keep their own memory and results: "demo~off", "demo~team".
+  return inv ? `share-${inv.code}${given?.match(/~(?:off|team)$/)?.[0] ?? ""}` : (given ?? "demo");
 };

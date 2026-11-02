@@ -1,0 +1,510 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e54]:
+        - heading "OpenMantra" [level=2] [ref=e55]
+        - button "Tojime no siora 46 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: Tojime no siora
+          - generic "46 trang" [ref=e60]: "46"
+        - button "Balloon dream 38 trang" [ref=e61] [cursor=pointer]:
+          - generic [ref=e64]: Balloon dream
+          - generic "38 trang" [ref=e65]: "38"
+        - button "Tencho isoro 40 trang" [ref=e66] [cursor=pointer]:
+          - generic [ref=e69]: Tencho isoro
+          - generic "40 trang" [ref=e70]: "40"
+        - button "Boureisougi 36 trang" [ref=e71] [cursor=pointer]:
+          - generic [ref=e74]: Boureisougi
+          - generic "36 trang" [ref=e75]: "36"
+        - button "Rasetugari 54 trang" [ref=e76] [cursor=pointer]:
+          - generic [ref=e79]: Rasetugari
+          - generic "54 trang" [ref=e80]: "54"
+      - generic [ref=e81]:
+        - heading "Manga109" [level=2] [ref=e82]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e83] [cursor=pointer]:
+          - generic [ref=e86]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e87]: "40"
+        - button "Hamlet 40 trang" [ref=e88] [cursor=pointer]:
+          - generic [ref=e91]: Hamlet
+          - generic "40 trang" [ref=e92]: "40"
+        - button "PrismHeart 40 trang" [ref=e93] [cursor=pointer]:
+          - generic [ref=e96]: PrismHeart
+          - generic "40 trang" [ref=e97]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e98] [cursor=pointer]:
+          - generic [ref=e101]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e102]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e103] [cursor=pointer]:
+          - generic [ref=e106]: YumeNoKayoiji
+          - generic "40 trang" [ref=e107]: "40"
+    - generic [ref=e7]:
+      - button "Tải trang lên" [ref=e10] [cursor=pointer]
+      - generic [ref=e108]:
+        - generic [ref=e315]: Đã dịch 5 trang · 0 s
+        - button "Dịch cả bộ ≈ 82 lượt gọi" [ref=e316] [cursor=pointer]:
+          - text: Dịch cả bộ
+          - generic [ref=e317]: ≈ 82 lượt gọi
+      - generic [ref=e11]:
+        - generic [ref=e13]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [ref=e26] [cursor=pointer]
+      - button "Trang sau" [ref=e29] [cursor=pointer]
+      - generic [ref=e32]:
+        - heading "Tojime no siora" [level=1] [ref=e111]
+        - generic [ref=e112]: Trang 5 / 46 · Hiện tại
+      - generic [ref=e34]:
+        - group "Chế độ xem" [ref=e35]:
+          - button "Đọc" [ref=e36] [cursor=pointer]
+          - button "So sánh" [ref=e37] [cursor=pointer]
+          - button "Ngữ cảnh" [pressed] [ref=e38] [cursor=pointer]
+          - button "Số liệu" [ref=e39] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [ref=e40] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e43] [cursor=pointer]': "?"
+        - generic [ref=e113]: Đã dịch xong · 0 s
+        - generic "Đã dịch 5 trang · 0 s" [ref=e319]: Mất 0 s
+        - generic [ref=e320]:
+          - button "Dịch lại trang…" [ref=e321] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=e322] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e44] [cursor=pointer]
+    - alert
+    - main [ref=e47]:
+      - generic [ref=e663]:
+        - navigation "Các tầng" [ref=e664]:
+          - button "Tier 1" [ref=e665] [cursor=pointer]
+          - button "Tier 2" [ref=e666] [cursor=pointer]
+          - button "Tier 3" [active] [ref=e667] [cursor=pointer]
+          - button "Tier 4" [ref=e668] [cursor=pointer]
+        - region "Tier 1 · Thứ tự đọc" [ref=e669]:
+          - heading "Tier 1 · Thứ tự đọc" [level=2] [ref=e670]
+          - paragraph [ref=e671]: 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17
+          - paragraph [ref=e672]: τ = +1.000 so với thứ tự người gán (đánh giá ngoại tuyến).
+        - region "Tier 2 · Người nói và người nghe" [ref=e673]:
+          - heading "Tier 2 · Người nói và người nghe" [level=2] [ref=e674]
+          - table [ref=e676]:
+            - rowgroup [ref=e677]:
+              - row [ref=e678]:
+                - columnheader "Bóng" [ref=e679]
+                - columnheader "Người nói" [ref=e680]
+                - columnheader "Người nghe" [ref=e681]
+                - columnheader "Nguồn" [ref=e682]
+                - columnheader "Độ tin cậy" [ref=e683]
+                - columnheader "Yakuwarigo" [ref=e684]
+            - rowgroup [ref=e685]:
+              - row [ref=e686]:
+                - cell "1" [ref=e687]
+                - cell "Bill" [ref=e688]
+                - cell "Siora" [ref=e689]
+                - cell "Nhãn người gán" [ref=e690]
+                - cell "0.90" [ref=e691]
+                - cell "—" [ref=e692]
+              - row [ref=e693]:
+                - cell "2" [ref=e694]
+                - cell "—" [ref=e695]
+                - cell "—" [ref=e696]
+                - cell "Suy đoán" [ref=e697]
+                - cell "0.00" [ref=e698]
+                - cell "—" [ref=e699]
+              - row [ref=e700]:
+                - cell "3" [ref=e701]
+                - cell "—" [ref=e702]
+                - cell "—" [ref=e703]
+                - cell "Suy đoán" [ref=e704]
+                - cell "0.00" [ref=e705]
+                - cell "—" [ref=e706]
+              - row [ref=e707]:
+                - cell "4" [ref=e708]
+                - cell "Bill" [ref=e709]
+                - cell "Siora" [ref=e710]
+                - cell "Nhãn người gán" [ref=e711]
+                - cell "0.90" [ref=e712]
+                - cell "—" [ref=e713]
+              - row [ref=e714]:
+                - cell "5" [ref=e715]
+                - cell "—" [ref=e716]
+                - cell "—" [ref=e717]
+                - cell "Suy đoán" [ref=e718]
+                - cell "0.00" [ref=e719]
+                - cell "—" [ref=e720]
+              - row [ref=e721]:
+                - cell "6" [ref=e722]
+                - cell "—" [ref=e723]
+                - cell "—" [ref=e724]
+                - cell "Suy đoán" [ref=e725]
+                - cell "0.00" [ref=e726]
+                - cell "—" [ref=e727]
+              - row [ref=e728]:
+                - cell "7" [ref=e729]
+                - cell "—" [ref=e730]
+                - cell "—" [ref=e731]
+                - cell "Suy đoán" [ref=e732]
+                - cell "0.00" [ref=e733]
+                - cell "—" [ref=e734]
+              - row [ref=e735]:
+                - cell "8" [ref=e736]
+                - cell "—" [ref=e737]
+                - cell "—" [ref=e738]
+                - cell "Suy đoán" [ref=e739]
+                - cell "0.00" [ref=e740]
+                - cell "—" [ref=e741]
+              - row [ref=e742]:
+                - cell "9" [ref=e743]
+                - cell "—" [ref=e744]
+                - cell "—" [ref=e745]
+                - cell "Suy đoán" [ref=e746]
+                - cell "0.00" [ref=e747]
+                - cell "—" [ref=e748]
+              - row [ref=e749]:
+                - cell "10" [ref=e750]
+                - cell "Bill" [ref=e751]
+                - cell "Siora" [ref=e752]
+                - cell "Nhãn người gán" [ref=e753]
+                - cell "0.90" [ref=e754]
+                - cell "—" [ref=e755]
+              - row [ref=e756]:
+                - cell "11" [ref=e757]
+                - cell "—" [ref=e758]
+                - cell "—" [ref=e759]
+                - cell "Suy đoán" [ref=e760]
+                - cell "0.00" [ref=e761]
+                - cell "—" [ref=e762]
+              - row [ref=e763]:
+                - cell "12" [ref=e764]
+                - cell "—" [ref=e765]
+                - cell "—" [ref=e766]
+                - cell "Suy đoán" [ref=e767]
+                - cell "0.00" [ref=e768]
+                - cell "—" [ref=e769]
+              - row [ref=e770]:
+                - cell "13" [ref=e771]
+                - cell "—" [ref=e772]
+                - cell "—" [ref=e773]
+                - cell "Suy đoán" [ref=e774]
+                - cell "0.00" [ref=e775]
+                - cell "—" [ref=e776]
+              - row [ref=e777]:
+                - cell "14" [ref=e778]
+                - cell "Bill" [ref=e779]
+                - cell "Siora" [ref=e780]
+                - cell "Nhãn người gán" [ref=e781]
+                - cell "0.90" [ref=e782]
+                - cell "—" [ref=e783]
+              - row [ref=e784]:
+                - cell "15" [ref=e785]
+                - cell "—" [ref=e786]
+                - cell "—" [ref=e787]
+                - cell "Suy đoán" [ref=e788]
+                - cell "0.00" [ref=e789]
+                - cell "—" [ref=e790]
+              - row [ref=e791]:
+                - cell "16" [ref=e792]
+                - cell "Bill" [ref=e793]
+                - cell "Siora" [ref=e794]
+                - cell "Nhãn người gán" [ref=e795]
+                - cell "0.90" [ref=e796]
+                - cell "—" [ref=e797]
+              - row [ref=e798]:
+                - cell "17" [ref=e799]
+                - cell "—" [ref=e800]
+                - cell "—" [ref=e801]
+                - cell "Suy đoán" [ref=e802]
+                - cell "0.00" [ref=e803]
+                - cell "—" [ref=e804]
+        - region "Tier 3 · Sổ xưng hô và hồi tưởng" [ref=e805]:
+          - heading "Tier 3 · Sổ xưng hô và hồi tưởng" [level=2] [ref=e806]
+          - 'img "Đồ thị sổ xưng hô: 5 nhân vật, 13 mũi tên. Các bảng bên dưới có cùng nội dung." [ref=e807]':
+            - 'generic "Siora → Lene: em – chị" [ref=e808]': em – chị
+            - 'generic "Lene → Siora: chị – em" [ref=e811]': chị – em
+            - 'generic "Siora → Bill: tôi – anh" [ref=e814]': tôi – anh
+            - 'generic "Siora → Don: tôi – ông" [ref=e817]': tôi – ông
+            - 'generic "Siora → bọn mafia: tôi – các người" [ref=e820]': tôi – các người
+            - 'generic "Lene → Bill: tôi – anh" [ref=e823]': tôi – anh
+            - 'generic "Lene → Don: tôi – ông" [ref=e826]': tôi – ông
+            - 'generic "Bill → Siora: tao – mày" [ref=e829]': tao – mày
+            - 'generic "Bill → Lene: tôi – cô" [ref=e832]': tôi – cô
+            - 'generic "Bill → Don: em – anh" [ref=e835]': em – anh
+            - 'generic "Don → Lene: tôi – cô" [ref=e838]': tôi – cô
+            - 'generic "Don → Siora: tôi – cô" [ref=e841]': tôi – cô
+            - 'generic "Don → Bill: anh – em" [ref=e844]': anh – em
+            - generic [ref=e847]: Siora
+            - generic [ref=e850]: Lene
+            - generic [ref=e853]: Bill
+            - generic [ref=e856]: Don
+            - generic [ref=e859]: bọn mafia
+          - paragraph [ref=e862]:
+            - text: Mỗi mũi tên A → B là một chiều xưng hô (A tự xưng – A gọi B); chiều ngược lại là mũi tên riêng, không tự suy ra. Nét đứt là cạnh của hồi tưởng.
+            - generic [ref=e863]: Khoá
+            - generic [ref=e864]: Theo sổ
+            - generic [ref=e865]: Suy luận
+            - generic [ref=e866]: Cần xem lại
+          - heading "Sổ đang dùng" [level=3] [ref=e867]
+          - table [ref=e869]:
+            - rowgroup [ref=e870]:
+              - row [ref=e871]:
+                - columnheader "Người nói" [ref=e872]
+                - columnheader "Người nghe" [ref=e873]
+                - columnheader "Tự xưng" [ref=e874]
+                - columnheader "Gọi người nghe" [ref=e875]
+                - columnheader "Nguồn" [ref=e876]
+                - columnheader "Phạm vi" [ref=e877]
+            - rowgroup [ref=e878]:
+              - row [ref=e879]:
+                - cell "Siora" [ref=e880]
+                - cell "Lene" [ref=e881]
+                - cell "em" [ref=e882]
+                - cell "chị" [ref=e883]
+                - cell "Theo sổ" [ref=e884]
+                - cell "Hiện tại" [ref=e886]
+              - row [ref=e887]:
+                - cell "Lene" [ref=e888]
+                - cell "Siora" [ref=e889]
+                - cell "chị" [ref=e890]
+                - cell "em" [ref=e891]
+                - cell "Theo sổ" [ref=e892]
+                - cell "Hiện tại" [ref=e894]
+              - row [ref=e895]:
+                - cell "Siora" [ref=e896]
+                - cell "Bill" [ref=e897]
+                - cell "tôi" [ref=e898]
+                - cell "anh" [ref=e899]
+                - cell "Theo sổ" [ref=e900]
+                - cell "Hiện tại" [ref=e902]
+              - row [ref=e903]:
+                - cell "Siora" [ref=e904]
+                - cell "Don" [ref=e905]
+                - cell "tôi" [ref=e906]
+                - cell "ông" [ref=e907]
+                - cell "Theo sổ" [ref=e908]
+                - cell "Hiện tại" [ref=e910]
+              - row [ref=e911]:
+                - cell "Siora" [ref=e912]
+                - cell "bọn mafia" [ref=e913]
+                - cell "tôi" [ref=e914]
+                - cell "các người" [ref=e915]
+                - cell "Theo sổ" [ref=e916]
+                - cell "Hiện tại" [ref=e918]
+              - row [ref=e919]:
+                - cell "Lene" [ref=e920]
+                - cell "Bill" [ref=e921]
+                - cell "tôi" [ref=e922]
+                - cell "anh" [ref=e923]
+                - cell "Theo sổ" [ref=e924]
+                - cell "Hiện tại" [ref=e926]
+              - row [ref=e927]:
+                - cell "Lene" [ref=e928]
+                - cell "Don" [ref=e929]
+                - cell "tôi" [ref=e930]
+                - cell "ông" [ref=e931]
+                - cell "Theo sổ" [ref=e932]
+                - cell "Hiện tại" [ref=e934]
+              - row [ref=e935]:
+                - cell "Bill" [ref=e936]
+                - cell "Siora" [ref=e937]
+                - cell "tao" [ref=e938]
+                - cell "mày" [ref=e939]
+                - cell "Theo sổ" [ref=e940]
+                - cell "Hiện tại" [ref=e942]
+              - row [ref=e943]:
+                - cell "Bill" [ref=e944]
+                - cell "Lene" [ref=e945]
+                - cell "tôi" [ref=e946]
+                - cell "cô" [ref=e947]
+                - cell "Theo sổ" [ref=e948]
+                - cell "Hiện tại" [ref=e950]
+              - row [ref=e951]:
+                - cell "Bill" [ref=e952]
+                - cell "Don" [ref=e953]
+                - cell "em" [ref=e954]
+                - cell "anh" [ref=e955]
+                - cell "Theo sổ" [ref=e956]
+                - cell "Hiện tại" [ref=e958]
+              - row [ref=e959]:
+                - cell "Don" [ref=e960]
+                - cell "Lene" [ref=e961]
+                - cell "tôi" [ref=e962]
+                - cell "cô" [ref=e963]
+                - cell "Theo sổ" [ref=e964]
+                - cell "Hiện tại" [ref=e966]
+              - row [ref=e967]:
+                - cell "Don" [ref=e968]
+                - cell "Siora" [ref=e969]
+                - cell "tôi" [ref=e970]
+                - cell "cô" [ref=e971]
+                - cell "Theo sổ" [ref=e972]
+                - cell "Hiện tại" [ref=e974]
+              - row [ref=e975]:
+                - cell "Don" [ref=e976]
+                - cell "Bill" [ref=e977]
+                - cell "anh" [ref=e978]
+                - cell "em" [ref=e979]
+                - cell "Theo sổ" [ref=e980]
+                - cell "Hiện tại" [ref=e982]
+          - heading "Sổ thời hiện tại đã đóng băng" [level=3] [ref=e983]
+          - paragraph [ref=e984]: "Không có sổ đóng băng: hiện không trong hồi tưởng."
+          - generic [ref=e985]:
+            - heading "Bộ dò viền trang" [level=3] [ref=e986]
+            - 'button "Giải thích: bộ dò viền trang" [ref=e988] [cursor=pointer]': "?"
+          - generic [ref=e989]:
+            - term [ref=e990]: A, viền tối
+            - definition [ref=e991]: "0.19"
+            - term [ref=e992]: C, rãnh giữa
+            - definition [ref=e993]: "0.00"
+            - term [ref=e994]: Cờ đen
+            - definition [ref=e995]: tắt
+            - term [ref=e996]: Cue thời gian
+            - definition [ref=e997]: không
+            - term [ref=e998]: Cờ hồi tưởng
+            - definition [ref=e999]: tắt
+            - term [ref=e1000]: Ngăn xếp ngữ cảnh
+            - definition [ref=e1001]: "0"
+          - heading "Điểm hồi tưởng (vào)" [level=3] [ref=e1002]
+          - paragraph [ref=e1003]: "-1 · chưa đạt ngưỡng"
+          - list [ref=e1004]:
+            - listitem [ref=e1005]: "present_no_lookback: -1"
+          - heading "Khoá của người đọc" [level=3] [ref=e1006]
+          - paragraph [ref=e1007]: Chưa khoá cặp nào.
+          - heading "Nhân vật trong sổ" [level=3] [ref=e1008]
+          - list [ref=e1009]:
+            - listitem [ref=e1010]: Siora
+            - listitem [ref=e1011]: Lene
+            - listitem [ref=e1012]: Bill
+            - listitem [ref=e1013]: Don
+            - listitem [ref=e1014]: bọn mafia
+            - listitem [ref=e1015]: narrator*
+          - paragraph [ref=e1016]: "* tạm thời: nhân vật lạ, chưa đủ bằng chứng."
+          - heading "Sự kiện của trang này" [level=3] [ref=e1017]
+          - list [ref=e1018]:
+            - listitem [ref=e1019]: T4 EVICT 17 đơn vị (FIFO k=12 đầy) -> nén tóm tắt (độ dài tệp tóm tắt=1123)
+        - region "Tier 4 · Bộ đệm, tóm tắt, gói ngữ cảnh" [ref=e1020]:
+          - heading "Tier 4 · Bộ đệm, tóm tắt, gói ngữ cảnh" [level=2] [ref=e1021]
+          - paragraph [ref=e1022]: "k = 12 · trong bộ đệm: 12 đơn vị"
+          - heading "Tóm tắt dài hạn" [level=3] [ref=e1023]
+          - paragraph [ref=e1024]: "[OM-tojime_no_siora-003..OM-tojime_no_siora-003] Nhân vật hoạt động: Bill (3 lời), narrator (3 lời), Lene (2 lời), Siora (2 lời). Diễn tiến: tr.OM-tojime_no_siora-003 Bill: “Giấy vay nợ ở đây này, cô.”; tr.OM-tojime_no_siora-003 Bill: “Tiền vay nhà Tortillano thì phải trả đầy đủ chứ.”; tr.OM-tojime_no_siora-003 Lene: “Tôi biết gì đâu!”; tr.OM-tojime_no_siora-003 Lene: “Nợ cờ bạc của bố tôi thì liên quan gì...”; tr.OM-tojime_no_siora-003 Siora: “À ừm...”; tr.OM-tojime_no_siora-003 Siora: “Anh có phải người nhà Tortillano không ạ?” || [OM-tojime_no_siora-003..OM-tojime_no_siora-004] Nhân vật hoạt động: narrator (6 lời), Siora (4 lời), Bill (2 lời). Diễn tiến: tr.OM-tojime_no_siora-004 Bill: “Mẹ kiếp...!”; tr.OM-tojime_no_siora-004 Siora: “Xin lỗi... tôi là kẻ mù mắt 'Bế Nhãn' nên lỡ vấp ngã”; tr.OM-tojime_no_siora-004 Bill: “Bế Nhãn mà tìm mafia có việc gì hả mày!!”; tr.OM-tojime_no_siora-004 Siora: “Tôi là Siora, một tay súng lang bạt”; tr.OM-tojime_no_siora-004 Siora: “Không biết anh có thể thuê tôi làm vệ sĩ không...”; tr.OM-tojime_no_siora-004 Siora: “Vì tôi nghe danh nhà Tortillano cai quản cả vùng này” || [OM-tojime_no_siora-005..OM-tojime_no_siora-005] Nhân vật hoạt động: narrator (3 lời), Bill (2 lời). Diễn tiến: tr.OM-tojime_no_siora-005 Bill: “Đừng có coi thường mafia chứ, thằng kia”; tr.OM-tojime_no_siora-005 Bill: “Muốn tao dùng súng bắn nát cái não điên của mày không?”"
+          - heading "Gói ngữ cảnh đưa vào lời nhắc dịch" [level=3] [ref=e1025]
+          - generic [ref=e1026]: "[TIME] present [SCENE] present [XUNG_HO_TUNG_BONG] tojime_no_siora-005-01 Bill -> Siora: tao - mày (ledger, 0.90) tojime_no_siora-005-04 Bill -> Siora: tao - mày (ledger, 0.90) tojime_no_siora-005-10 Bill -> Siora: tao - mày (ledger, 0.90) tojime_no_siora-005-14 Bill -> Siora: tao - mày (ledger, 0.90) tojime_no_siora-005-16 Bill -> Siora: tao - mày (ledger, 0.90) [TOM_TAT_TRUOC_DO] [OM-tojime_no_siora-003..OM-tojime_no_siora-003] Nhân vật hoạt động: Bill (3 lời), narrator (3 lời), Lene (2 lời), Siora (2 lời). Diễn tiến: tr.OM-tojime_no_siora-003 Bill: “Giấy vay nợ ở đây này, cô.”; tr.OM-tojime_no_siora-003 Bill: “Tiền vay nhà Tortillano thì phải trả đầy đủ chứ.”; tr.OM-tojime_no_siora-003 Lene: “Tôi biết gì đâu!”; tr.OM-tojime_no_siora-003 Lene: “Nợ cờ bạc của bố tôi thì liên quan gì...”; tr.OM-tojime_no_siora-003 Siora: “À ừm...”; tr.OM-tojime_no_siora-003 Siora: “Anh có phải người nhà Tortillano không ạ?” || [OM-tojime_no_siora-003..OM-tojime_no_siora-004] Nhân vật hoạt động: narrator (6 lời), Siora (4 lời), Bill (2 lời). Diễn tiến: tr.OM-tojime_no_siora-004 Bill: “Mẹ kiếp...!”; tr.OM-tojime_no_siora-004 Siora: “Xin lỗi... tôi là kẻ mù mắt 'Bế Nhãn' nên lỡ vấp ngã”; tr.OM-tojime_no_siora-004 Bill: “Bế Nhãn mà tìm mafia có việc gì hả mày!!”; tr.OM-tojime_no_siora-004 Siora: “Tôi là Siora, một tay súng lang bạt”; tr.OM-tojime_no_siora-004 Siora: “Không biết anh có thể thuê tôi làm vệ sĩ không...”; tr.OM-tojime_no_siora-004 Siora: “Vì tôi nghe danh nhà Tortillano cai quản cả vùng này” [NHAN_VAT_TREN_TRANG] - Bill | giọng: em trai của Don, cao hơn 2 mét, hung bạo; thu nợ cho nhà Tortillano | giới tính: nam - Siora | giọng: gái trẻ hơn Lene, nói lịch sự với mọi người, bình tĩnh; xạ thủ bị bịt mắt | giới tính: nữ [QUAN_HE_XUNG_HO] Bill -> Don: em - anh (em trai nói với anh trai) (seed) [seed: annotation nhóm] Bill -> Lene: tôi - cô (thu nợ, giữ vẻ lịch sự hình thức) (seed) [OM-tojime_no_siora-003/tojime_no_siora-003-02] Bill -> Siora: tao - mày (hung hăng, đe dọa) (seed) [OM-tojime_no_siora-005/tojime_no_siora-005-16] Don -> Bill: anh - em (anh trai nói với em trai) (seed) [seed: annotation nhóm] Don -> Siora: tôi - cô (khinh thường, sau đó van nài) (seed) [seed: annotation nhóm] Lene -> Bill: tôi - anh (đối đầu, gắt) (seed) [OM-tojime_no_siora-003/tojime_no_siora-003-04] Lene -> Siora: chị - em (người lớn, quan tâm, nói thẳng) (seed) [seed: annotation nhóm] Siora -> Bill: tôi - anh (lịch sự, giữ khoảng cách, không sợ) (seed) [OM-tojime_no_siora-004/tojime_no_siora-004-06] Siora -> Don: tôi - ông (lịch sự, lạnh lùng) (seed) [seed: annotation nhóm] Siora -> Lene: em - chị (nhỏ tuổi hơn, lịch sự, biết ơn) (seed) [seed: annotation nhóm] Siora -> mafia: tôi - các người (lạnh lùng, đối đầu) (seed) [seed: annotation nhóm] [THOAI_GAN_DAY] Siora: Tôi là Siora, một tay súng lang bạt Siora: Không biết anh có thể thuê tôi làm vệ sĩ không... Siora: Vì tôi nghe danh nhà Tortillano cai quản cả vùng này narrator: Một kẻ mù Bế Nhãn... narrator: Mà cũng là tay súng...? narrator: Ờ..."
+  - complementary "Lời thoại" [ref=e49]:
+    - generic [ref=e50]:
+      - heading "Lời thoại" [level=2] [ref=e51]
+      - text: 17 bóng · 5 có cặp · 0 cần xem lại
+    - generic [ref=e244]:
+      - listbox "Lời thoại" [ref=e246]:
+        - option "1 Bill → Siora tao – mày Theo sổ Đừng có coi thường mafia chứ, thằng kia マフィア舐めんのも大概にしやがれ" [ref=e333]:
+          - generic [ref=e248]: "1"
+          - generic [ref=e249]:
+            - generic [ref=e334]:
+              - generic [ref=e335]: Bill → Siora
+              - generic [ref=e336]: tao – mày
+              - generic [ref=e337]: Theo sổ
+            - paragraph [ref=e338]: Đừng có coi thường mafia chứ, thằng kia
+            - paragraph [ref=e339]: マフィア舐めんのも大概にしやがれ
+        - option "2 Chưa rõ người nói Á あっ" [ref=e340]:
+          - generic [ref=e252]: "2"
+          - generic [ref=e253]:
+            - generic [ref=e341]: Chưa rõ người nói
+            - paragraph [ref=e343]: Á
+            - paragraph [ref=e344]: あっ
+        - option "3 Chưa rõ người nói Kẻ bịt mắt làm vệ sĩ à? 閉じ眼が用心棒だ?" [ref=e345]:
+          - generic [ref=e256]: "3"
+          - generic [ref=e257]:
+            - generic [ref=e346]: Chưa rõ người nói
+            - paragraph [ref=e348]: Kẻ bịt mắt làm vệ sĩ à?
+            - paragraph [ref=e349]: 閉じ眼が用心棒だ?
+        - option "4 Bill → Siora tao – mày Theo sổ Muốn tao dùng súng bắn nát cái não điên của mày không? 腰の銃でイかれた脳みそぶちまけてみるか?" [ref=e350]:
+          - generic [ref=e260]: "4"
+          - generic [ref=e261]:
+            - generic [ref=e351]:
+              - generic [ref=e352]: Bill → Siora
+              - generic [ref=e353]: tao – mày
+              - generic [ref=e354]: Theo sổ
+            - paragraph [ref=e355]: Muốn tao dùng súng bắn nát cái não điên của mày không?
+            - paragraph [ref=e356]: 腰の銃でイかれた脳みそぶちまけてみるか?
+        - option "5 Chưa rõ người nói Hả? あ?" [ref=e357]:
+          - generic [ref=e264]: "5"
+          - generic [ref=e265]:
+            - generic [ref=e358]: Chưa rõ người nói
+            - paragraph [ref=e360]: Hả?
+            - paragraph [ref=e361]: あ?
+        - option "6 Chưa rõ người nói Ơ, ơ... あ、あの..." [ref=e362]:
+          - generic [ref=e268]: "6"
+          - generic [ref=e269]:
+            - generic [ref=e363]: Chưa rõ người nói
+            - paragraph [ref=e365]: Ơ, ơ...
+            - paragraph [ref=e366]: あ、あの...
+        - option "7 Chưa rõ người nói Thôi đừng mà! Ngay ở đây sao! ちょっとやめてよ!こんなとこで!" [ref=e367]:
+          - generic [ref=e272]: "7"
+          - generic [ref=e273]:
+            - generic [ref=e368]: Chưa rõ người nói
+            - paragraph [ref=e370]: Thôi đừng mà! Ngay ở đây sao!
+            - paragraph [ref=e371]: ちょっとやめてよ!こんなとこで!
+        - option "8 Chưa rõ người nói ... ..." [ref=e372]:
+          - generic [ref=e276]: "8"
+          - generic [ref=e277]:
+            - generic [ref=e373]: Chưa rõ người nói
+            - paragraph [ref=e375]: ...
+            - paragraph [ref=e376]: ...
+        - option "9 Chưa rõ người nói Hử? ん?" [ref=e377]:
+          - generic [ref=e280]: "9"
+          - generic [ref=e281]:
+            - generic [ref=e378]: Chưa rõ người nói
+            - paragraph [ref=e380]: Hử?
+            - paragraph [ref=e381]: ん?
+        - option "10 Bill → Siora tao – mày Theo sổ Mày... lẽ nào... お前もしかして" [ref=e382]:
+          - generic [ref=e284]: "10"
+          - generic [ref=e285]:
+            - generic [ref=e383]:
+              - generic [ref=e384]: Bill → Siora
+              - generic [ref=e385]: tao – mày
+              - generic [ref=e386]: Theo sổ
+            - paragraph [ref=e387]: Mày... lẽ nào...
+            - paragraph [ref=e388]: お前もしかして
+        - option "11 Chưa rõ người nói Là nữ à? 女か?" [ref=e389]:
+          - generic [ref=e288]: "11"
+          - generic [ref=e289]:
+            - generic [ref=e390]: Chưa rõ người nói
+            - paragraph [ref=e392]: Là nữ à?
+            - paragraph [ref=e393]: 女か?
+        - option "12 Chưa rõ người nói Vâng... đúng là vậy ạ... えっはい...そうですけど..." [ref=e394]:
+          - generic [ref=e292]: "12"
+          - generic [ref=e293]:
+            - generic [ref=e395]: Chưa rõ người nói
+            - paragraph [ref=e397]: Vâng... đúng là vậy ạ...
+            - paragraph [ref=e398]: えっはい...そうですけど...
+        - option "13 Chưa rõ người nói Ồ ほぉ" [ref=e399]:
+          - generic [ref=e296]: "13"
+          - generic [ref=e297]:
+            - generic [ref=e400]: Chưa rõ người nói
+            - paragraph [ref=e402]: Ồ
+            - paragraph [ref=e403]: ほぉ
+        - option "14 Bill → Siora tao – mày Theo sổ Cho tao xem mặt coi 面見せてみろ" [ref=e404]:
+          - generic [ref=e300]: "14"
+          - generic [ref=e301]:
+            - generic [ref=e405]:
+              - generic [ref=e406]: Bill → Siora
+              - generic [ref=e407]: tao – mày
+              - generic [ref=e408]: Theo sổ
+            - paragraph [ref=e409]: Cho tao xem mặt coi
+            - paragraph [ref=e410]: 面見せてみろ
+        - option "15 Chưa rõ người nói Ơ えっ" [ref=e411]:
+          - generic [ref=e304]: "15"
+          - generic [ref=e305]:
+            - generic [ref=e412]: Chưa rõ người nói
+            - paragraph [ref=e414]: Ơ
+            - paragraph [ref=e415]: えっ
+        - option "16 Bill → Siora tao – mày Theo sổ Bịt mắt mà mặt mũi khá thì cũng có người mua... 閉じ眼でも器量が良けりゃ貿い手は..." [ref=e416]:
+          - generic [ref=e308]: "16"
+          - generic [ref=e309]:
+            - generic [ref=e417]:
+              - generic [ref=e418]: Bill → Siora
+              - generic [ref=e419]: tao – mày
+              - generic [ref=e420]: Theo sổ
+            - paragraph [ref=e421]: Bịt mắt mà mặt mũi khá thì cũng có người mua...
+            - paragraph [ref=e422]: 閉じ眼でも器量が良けりゃ貿い手は...
+        - option "17 Chưa rõ người nói Này, khoan đã...! やっちょっと...!" [ref=e423]:
+          - generic [ref=e312]: "17"
+          - generic [ref=e313]:
+            - generic [ref=e424]: Chưa rõ người nói
+            - paragraph [ref=e426]: Này, khoan đã...!
+            - paragraph [ref=e427]: やっちょっと...!
+      - paragraph [ref=e428]: Đã nạp trước thứ tự đọc và người nói cho trang OM-tojime_no_siora-006.

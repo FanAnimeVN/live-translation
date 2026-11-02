@@ -1,0 +1,215 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - heading "OpenMantra" [level=2] [ref=e8]
+        - button "Tojime no siora 46 trang" [ref=e9] [cursor=pointer]:
+          - generic [ref=e12]: Tojime no siora
+          - generic "46 trang" [ref=e13]: "46"
+        - button "Balloon dream 38 trang" [ref=e14] [cursor=pointer]:
+          - generic [ref=e17]: Balloon dream
+          - generic "38 trang" [ref=e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=e19] [cursor=pointer]:
+          - generic [ref=e22]: Tencho isoro
+          - generic "40 trang" [ref=e23]: "40"
+        - button "Boureisougi 36 trang" [ref=e24] [cursor=pointer]:
+          - generic [ref=e27]: Boureisougi
+          - generic "36 trang" [ref=e28]: "36"
+        - button "Rasetugari 54 trang" [ref=e29] [cursor=pointer]:
+          - generic [ref=e32]: Rasetugari
+          - generic "54 trang" [ref=e33]: "54"
+      - generic [ref=e34]:
+        - heading "Manga109" [level=2] [ref=e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e36] [cursor=pointer]:
+          - generic [ref=e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e40]: "40"
+        - button "Hamlet 40 trang" [ref=e41] [cursor=pointer]:
+          - generic [ref=e44]: Hamlet
+          - generic "40 trang" [ref=e45]: "40"
+        - button "PrismHeart 40 trang" [ref=e46] [cursor=pointer]:
+          - generic [ref=e49]: PrismHeart
+          - generic "40 trang" [ref=e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e51] [cursor=pointer]:
+          - generic [ref=e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=e60]: "40"
+      - generic [ref=e61]:
+        - heading "Tải lên" [level=2] [ref=e62]
+        - generic [ref=e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=e64] [cursor=pointer]:
+            - generic [ref=e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=e69] [cursor=pointer]
+    - generic [ref=e73]:
+      - button "Tải trang lên" [ref=e76] [cursor=pointer]
+      - generic [ref=e105]:
+        - generic [ref=e528]: Đã dịch 5 trang · 0 s
+        - button "Dịch cả bộ ≈ 41 lượt gọi · ~$0.01" [ref=e529] [cursor=pointer]:
+          - text: Dịch cả bộ
+          - generic [ref=e530]: ≈ 41 lượt gọi · ~$0.01
+      - generic [ref=e77]:
+        - generic [ref=e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e82] [cursor=pointer]
+  - generic [ref=e86]:
+    - banner [ref=e87]:
+      - button "Đóng thanh bên" [expanded] [ref=e88] [cursor=pointer]
+      - button "Trang trước" [ref=e92] [cursor=pointer]
+      - button "Trang sau" [ref=e95] [cursor=pointer]
+      - generic [ref=e98]:
+        - heading "Tojime no siora" [level=1] [ref=e108]
+        - generic [ref=e109]: Trang 5 / 46 · Hiện tại
+      - generic [ref=e100]:
+        - group "Chế độ xem" [ref=e171]:
+          - button "Đọc" [pressed] [ref=e172] [cursor=pointer]
+          - button "So sánh" [ref=e173] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e174] [cursor=pointer]
+          - button "Số liệu" [ref=e175] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [disabled] [ref=e176] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e179] [cursor=pointer]': "?"
+        - button "Hiện chữ Nhật" [ref=e531] [cursor=pointer]
+        - generic [ref=e110]: Đã dịch xong · 0 s
+        - generic "Đã dịch 5 trang · 0 s" [ref=e532]: Mất 0 s
+        - generic [ref=e533]:
+          - button "Dịch lại trang…" [ref=e534] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [active] [ref=e535] [cursor=pointer]
+        - switch "Khám phá" [checked] [ref=e101] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e180] [cursor=pointer]
+    - alert
+    - main [ref=e103]:
+      - generic [ref=e538]:
+        - img "Trang 5 vẽ lại bằng tiếng Việt" [ref=e541] [cursor=pointer]
+        - group "Thu phóng" [ref=e542]:
+          - button "Thu nhỏ" [disabled] [ref=e543]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e544] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e545] [cursor=pointer]: +
+        - alert
+        - status
+      - slider "Trang" [ref=e124] [cursor=pointer]
+  - complementary "Lời thoại" [ref=e190]:
+    - generic [ref=e191]:
+      - heading "Lời thoại" [level=2] [ref=e192]
+      - text: 17 bóng · 5 có cặp · 0 cần xem lại
+    - generic [ref=e457]:
+      - listbox "Lời thoại" [ref=e459]:
+        - option "1 Bill → Siora tao – mày Theo sổ Đừng có coi thường mafia chứ, thằng kia マフィア舐めんのも大概にしやがれ" [ref=e546]:
+          - generic [ref=e461]: "1"
+          - generic [ref=e462]:
+            - generic [ref=e547]:
+              - generic [ref=e548]: Bill → Siora
+              - generic [ref=e549]: tao – mày
+              - generic [ref=e550]: Theo sổ
+            - paragraph [ref=e551]: Đừng có coi thường mafia chứ, thằng kia
+            - paragraph [ref=e552]: マフィア舐めんのも大概にしやがれ
+        - option "2 Chưa rõ người nói Á あっ" [ref=e553]:
+          - generic [ref=e465]: "2"
+          - generic [ref=e466]:
+            - generic [ref=e554]: Chưa rõ người nói
+            - paragraph [ref=e556]: Á
+            - paragraph [ref=e557]: あっ
+        - option "3 Chưa rõ người nói Kẻ bịt mắt làm vệ sĩ à? 閉じ眼が用心棒だ?" [ref=e558]:
+          - generic [ref=e469]: "3"
+          - generic [ref=e470]:
+            - generic [ref=e559]: Chưa rõ người nói
+            - paragraph [ref=e561]: Kẻ bịt mắt làm vệ sĩ à?
+            - paragraph [ref=e562]: 閉じ眼が用心棒だ?
+        - option "4 Bill → Siora tao – mày Theo sổ Muốn tao dùng súng bắn nát cái não điên của mày không? 腰の銃でイかれた脳みそぶちまけてみるか?" [ref=e563]:
+          - generic [ref=e473]: "4"
+          - generic [ref=e474]:
+            - generic [ref=e564]:
+              - generic [ref=e565]: Bill → Siora
+              - generic [ref=e566]: tao – mày
+              - generic [ref=e567]: Theo sổ
+            - paragraph [ref=e568]: Muốn tao dùng súng bắn nát cái não điên của mày không?
+            - paragraph [ref=e569]: 腰の銃でイかれた脳みそぶちまけてみるか?
+        - option "5 Chưa rõ người nói Hả? あ?" [ref=e570]:
+          - generic [ref=e477]: "5"
+          - generic [ref=e478]:
+            - generic [ref=e571]: Chưa rõ người nói
+            - paragraph [ref=e573]: Hả?
+            - paragraph [ref=e574]: あ?
+        - option "6 Chưa rõ người nói Ơ, ơ... あ、あの..." [ref=e575]:
+          - generic [ref=e481]: "6"
+          - generic [ref=e482]:
+            - generic [ref=e576]: Chưa rõ người nói
+            - paragraph [ref=e578]: Ơ, ơ...
+            - paragraph [ref=e579]: あ、あの...
+        - option "7 Chưa rõ người nói Thôi đừng mà! Ngay ở đây sao! ちょっとやめてよ!こんなとこで!" [ref=e580]:
+          - generic [ref=e485]: "7"
+          - generic [ref=e486]:
+            - generic [ref=e581]: Chưa rõ người nói
+            - paragraph [ref=e583]: Thôi đừng mà! Ngay ở đây sao!
+            - paragraph [ref=e584]: ちょっとやめてよ!こんなとこで!
+        - option "8 Chưa rõ người nói ... ..." [ref=e585]:
+          - generic [ref=e489]: "8"
+          - generic [ref=e490]:
+            - generic [ref=e586]: Chưa rõ người nói
+            - paragraph [ref=e588]: ...
+            - paragraph [ref=e589]: ...
+        - option "9 Chưa rõ người nói Hử? ん?" [ref=e590]:
+          - generic [ref=e493]: "9"
+          - generic [ref=e494]:
+            - generic [ref=e591]: Chưa rõ người nói
+            - paragraph [ref=e593]: Hử?
+            - paragraph [ref=e594]: ん?
+        - option "10 Bill → Siora tao – mày Theo sổ Mày... lẽ nào... お前もしかして" [ref=e595]:
+          - generic [ref=e497]: "10"
+          - generic [ref=e498]:
+            - generic [ref=e596]:
+              - generic [ref=e597]: Bill → Siora
+              - generic [ref=e598]: tao – mày
+              - generic [ref=e599]: Theo sổ
+            - paragraph [ref=e600]: Mày... lẽ nào...
+            - paragraph [ref=e601]: お前もしかして
+        - option "11 Chưa rõ người nói Là nữ à? 女か?" [ref=e602]:
+          - generic [ref=e501]: "11"
+          - generic [ref=e502]:
+            - generic [ref=e603]: Chưa rõ người nói
+            - paragraph [ref=e605]: Là nữ à?
+            - paragraph [ref=e606]: 女か?
+        - option "12 Chưa rõ người nói Vâng... đúng là vậy ạ... えっはい...そうですけど..." [ref=e607]:
+          - generic [ref=e505]: "12"
+          - generic [ref=e506]:
+            - generic [ref=e608]: Chưa rõ người nói
+            - paragraph [ref=e610]: Vâng... đúng là vậy ạ...
+            - paragraph [ref=e611]: えっはい...そうですけど...
+        - option "13 Chưa rõ người nói Ồ ほぉ" [ref=e612]:
+          - generic [ref=e509]: "13"
+          - generic [ref=e510]:
+            - generic [ref=e613]: Chưa rõ người nói
+            - paragraph [ref=e615]: Ồ
+            - paragraph [ref=e616]: ほぉ
+        - option "14 Bill → Siora tao – mày Theo sổ Cho tao xem mặt coi 面見せてみろ" [ref=e617]:
+          - generic [ref=e513]: "14"
+          - generic [ref=e514]:
+            - generic [ref=e618]:
+              - generic [ref=e619]: Bill → Siora
+              - generic [ref=e620]: tao – mày
+              - generic [ref=e621]: Theo sổ
+            - paragraph [ref=e622]: Cho tao xem mặt coi
+            - paragraph [ref=e623]: 面見せてみろ
+        - option "15 Chưa rõ người nói Ơ えっ" [ref=e624]:
+          - generic [ref=e517]: "15"
+          - generic [ref=e518]:
+            - generic [ref=e625]: Chưa rõ người nói
+            - paragraph [ref=e627]: Ơ
+            - paragraph [ref=e628]: えっ
+        - option "16 Bill → Siora tao – mày Theo sổ Bịt mắt mà mặt mũi khá thì cũng có người mua... 閉じ眼でも器量が良けりゃ貿い手は..." [ref=e629]:
+          - generic [ref=e521]: "16"
+          - generic [ref=e522]:
+            - generic [ref=e630]:
+              - generic [ref=e631]: Bill → Siora
+              - generic [ref=e632]: tao – mày
+              - generic [ref=e633]: Theo sổ
+            - paragraph [ref=e634]: Bịt mắt mà mặt mũi khá thì cũng có người mua...
+            - paragraph [ref=e635]: 閉じ眼でも器量が良けりゃ貿い手は...
+        - option "17 Chưa rõ người nói Này, khoan đã...! やっちょっと...!" [ref=e636]:
+          - generic [ref=e525]: "17"
+          - generic [ref=e526]:
+            - generic [ref=e637]: Chưa rõ người nói
+            - paragraph [ref=e639]: Này, khoan đã...!
+            - paragraph [ref=e640]: やっちょっと...!
+      - paragraph [ref=e641]: Đã nạp trước thứ tự đọc và người nói cho trang OM-tojime_no_siora-006.

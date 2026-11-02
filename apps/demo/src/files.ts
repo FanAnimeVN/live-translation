@@ -63,6 +63,35 @@ export async function collectPages(files: File[]): Promise<PageFile[]> {
   return out;
 }
 
+/**
+ * Files dropped on the window: image files, ZIPs and whole folders (walked in natural order).
+ * Reads `dt.items` before the first await, as the browser only allows during the drop event.
+ */
+export async function filesFromDrop(dt: DataTransfer): Promise<{ files: File[]; folder?: string }> {
+  const entries = [...dt.items].map((i) => i.webkitGetAsEntry?.()).filter((e): e is FileSystemEntry => !!e);
+  const loose = [...dt.files];
+  if (!entries.length) return { files: loose };
+  const files: File[] = [];
+  const walk = async (e: FileSystemEntry): Promise<void> => {
+    if (e.isFile) {
+      files.push(await new Promise<File>((ok, fail) => (e as FileSystemFileEntry).file(ok, fail)));
+      return;
+    }
+    if (!e.isDirectory) return;
+    const reader = (e as FileSystemDirectoryEntry).createReader();
+    const all: FileSystemEntry[] = [];
+    for (;;) {
+      const batch = await new Promise<FileSystemEntry[]>((ok, fail) => reader.readEntries(ok, fail));
+      if (!batch.length) break;
+      all.push(...batch);
+    }
+    for (const child of all.sort((a, b) => naturalCompare(a.name, b.name))) await walk(child);
+  };
+  for (const e of entries) await walk(e);
+  const folder = entries.length === 1 && entries[0]!.isDirectory ? entries[0]!.name.replace(/[_]+/g, " ").trim() : undefined;
+  return { files, folder };
+}
+
 /** A short title from the folder or ZIP name. */
 export function guessTitle(files: File[]): string {
   const f = files[0];

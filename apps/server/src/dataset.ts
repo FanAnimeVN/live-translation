@@ -1,7 +1,8 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { ReadingPosition } from "@lt/core";
-import { env } from "./env";
+import { env, PRIVATE_DIR, ROOT } from "./env";
 
 export interface GtBubble {
   bubble_id: string;
@@ -36,11 +37,20 @@ interface RawPage {
 
 let cache: DatasetPage[] | undefined;
 
+/**
+ * The demo chapter shipped with the app (demo/ground_truth_benchmark.json): the pages the team presents,
+ * read from the images the team repository already holds. Used when DATASET_DIR is not set.
+ */
+export const DEMO_DATASET_DIR = join(ROOT, "demo");
+
 /** Read-only view of the private ground-truth folder. Nothing here is ever written. */
 export async function listPages(): Promise<DatasetPage[]> {
   if (cache) return cache;
-  if (!env.datasetDir) throw new Error("DATASET_DIR is not set in .env.local");
-  const dirs = [env.datasetDir, ...env.extraDatasetDirs];
+  const base = env.datasetDir || (existsSync(join(DEMO_DATASET_DIR, "ground_truth_benchmark.json")) ? DEMO_DATASET_DIR : "");
+  if (!base) throw new Error("DATASET_DIR is not set in .env.local");
+  // Consecutive spreads around flashbacks for the before/after demo (tools/research/fb_pages.py), when present.
+  const flashback = join(PRIVATE_DIR, "datasets", "fb-seq");
+  const dirs = [base, ...env.extraDatasetDirs, ...(existsSync(join(flashback, "ground_truth_benchmark.json")) ? [flashback] : [])];
   const out: DatasetPage[] = [];
   for (const [i, root] of dirs.entries()) {
     const raw = JSON.parse(await readFile(join(root, "ground_truth_benchmark.json"), "utf8")) as RawPage[];
@@ -53,7 +63,7 @@ export async function listPages(): Promise<DatasetPage[]> {
       if (out.some((x) => x.id === p.page_id)) continue;
       out.push({
         id: p.page_id,
-        set: i === 0 ? "local" : `set${i}`,
+        set: root === flashback ? "flashback" : i === 0 ? "local" : `set${i}`,
         root,
         title: name.replace(/\s*\(Manga109\)\s*/i, "").trim(),
         seriesId,

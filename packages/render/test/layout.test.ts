@@ -126,3 +126,42 @@ describe("renderTranslation layout", () => {
     expect(out.find((r) => r.id === "r2")!.rotated).toBeFalsy();
   });
 });
+
+describe("leftover glyphs at the rim of a text box", () => {
+  // a framed balloon with a column of glyphs `gap` px from its right side
+  const balloon = (gap: number) => {
+    const ctx = paperCtx();
+    const img = ctx.getImageData(0, 0, size.w, size.h);
+    const ink = (x: number, y: number, w: number, h: number) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) img.data.fill(0, (j * size.w + i) * 4, (j * size.w + i) * 4 + 3);
+    };
+    ink(100, 40, 138, 3); ink(100, 237, 138, 3); ink(100, 40, 3, 200); ink(232, 40, 6, 200);
+    for (let y = 80; y < 200; y += 20) { ink(220 - gap, y, 12, 3); ink(220 - gap, y + 7, 12, 3); ink(224 - gap, y, 3, 14); }
+    const r = region("r1", { x: 120, y: 70, w: 110, h: 150 }, { x: 100, y: 40, w: 144, h: 200 });
+    const [out] = renderTranslation(ctx, size, [r], { r1: tr("r1", "あいうえおかきくけこさしすせそたちつ", "Chào cậu.") });
+    return { out, at: (x: number, y: number) => img.data[(y * size.w + x) * 4] };
+  };
+
+  it("erases glyphs a few pixels from the outline, which the fill took for outline, and keeps the outline", () => {
+    const { out, at } = balloon(2);
+    expect(out.status).toBe("lettered");
+    for (let y = 80; y < 200; y += 20) expect(at(223, y + 8)).toBe(255);
+    expect(at(234, 120)).toBe(0);
+  });
+
+  it("sends a big balloon to inpainting for one glyph left at the rim, though it is under 2% of the text", () => {
+    const ctx = paperCtx();
+    const img = ctx.getImageData(0, 0, size.w, size.h);
+    const ink = (x: number, y: number, w: number, h: number) => {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) img.data.fill(0, (j * size.w + i) * 4, (j * size.w + i) * 4 + 3);
+    };
+    ink(60, 20, 300, 3); ink(60, 277, 300, 3); ink(60, 20, 3, 260); ink(357, 20, 3, 260);
+    // one glyph 2 px under the top, its head out of its text box, which the eraser takes for outline
+    for (let y = 25; y < 80; y += 12) ink(300, y, 24, 4);
+    ink(310, 25, 4, 52);
+    for (let y = 100; y < 250; y += 30) ink(200, y, 20, 18); // the rest of the text, erased by the fill
+    const r = region("r1", { x: 100, y: 31, w: 230, h: 220 }, { x: 58, y: 18, w: 304, h: 264 });
+    const [out] = renderTranslation(ctx, size, [r], { r1: tr("r1", "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんがぎぐ", "Chào cậu.") });
+    expect(out.status).toBe("needs-inpaint");
+  });
+});

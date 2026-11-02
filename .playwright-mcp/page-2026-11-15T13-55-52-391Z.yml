@@ -1,0 +1,31 @@
+- generic [ref=f13e3]:
+  - banner [ref=f13e4]:
+    - generic [ref=f13e5]:
+      - strong [ref=f13e6]: Live translation
+      - generic [ref=f13e7]: "MVP: xưng hô và hồi tưởng"
+    - group "Quản lý ngữ cảnh" [ref=f13e8]:
+      - button "Trước Dịch thẳng" [ref=f13e9] [cursor=pointer]:
+        - generic [ref=f13e10]: Trước
+        - text: Dịch thẳng
+      - button "Sau Giải pháp nhóm" [pressed] [ref=f13e11] [cursor=pointer]:
+        - generic [ref=f13e12]: Sau
+        - text: Giải pháp nhóm
+    - generic [ref=f13e13]:
+      - button "Dịch trang" [disabled] [ref=f13e14]
+      - button "Cả chương (0 trang)" [disabled] [ref=f13e15]
+      - button "Cài đặt" [ref=f13e16] [cursor=pointer]
+      - button "Chi tiết" [pressed] [ref=f13e19] [cursor=pointer]
+  - complementary [ref=f13e22]:
+    - generic [ref=f13e23]:
+      - generic [ref=f13e24] [cursor=pointer]: Mở chương
+      - generic [ref=f13e25] [cursor=pointer]: Mở thư mục
+      - generic [ref=f13e26]: Hoặc kéo thả ảnh, thư mục, ZIP vào cửa sổ.
+  - main [ref=f13e27]:
+    - generic [ref=f13e29]:
+      - paragraph [ref=f13e30]: Thả một chương raw vào đây để đọc bằng tiếng Việt.
+      - text: Ảnh JPG, PNG, WebP, cả thư mục hoặc ZIP. Mở chương không tự dịch.
+  - navigation [ref=f13e32]:
+    - button "Bóng thoại (0/0)" [ref=f13e33] [cursor=pointer]
+    - button "So sánh trước/sau" [ref=f13e34] [cursor=pointer]
+    - button "Sổ xưng hô" [ref=f13e35] [cursor=pointer]
+    - button "Số đo" [ref=f13e36] [cursor=pointer]

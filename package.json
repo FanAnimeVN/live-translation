@@ -17,7 +17,11 @@
     "detect": "npm -w @lt/eval run detect --",
     "share": "npm -w @lt/server run share",
     "share:invite": "tsx apps/server/src/share-invite.ts",
-    "models:ocr": "tsx tools/setup/fetch-ocr.ts"
+    "models:ocr": "tsx tools/setup/fetch-ocr.ts",
+    "models": "tsx tools/setup/fetch-models.ts",
+    "start": "npm -w @lt/demo run build && npm -w @lt/server run start",
+    "demo:prepare": "tsx tools/demo/prepare.ts",
+    "team:export": "node tools/team/export.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.10.0",

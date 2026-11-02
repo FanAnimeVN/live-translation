@@ -1,0 +1,263 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e54]:
+        - heading "OpenMantra" [level=2] [ref=e55]
+        - button "Tojime no siora 46 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: Tojime no siora
+          - generic "46 trang" [ref=e60]: "46"
+        - button "Balloon dream 38 trang" [ref=e61] [cursor=pointer]:
+          - generic [ref=e64]: Balloon dream
+          - generic "38 trang" [ref=e65]: "38"
+        - button "Tencho isoro 40 trang" [ref=e66] [cursor=pointer]:
+          - generic [ref=e69]: Tencho isoro
+          - generic "40 trang" [ref=e70]: "40"
+        - button "Boureisougi 36 trang" [ref=e71] [cursor=pointer]:
+          - generic [ref=e74]: Boureisougi
+          - generic "36 trang" [ref=e75]: "36"
+        - button "Rasetugari 54 trang" [ref=e76] [cursor=pointer]:
+          - generic [ref=e79]: Rasetugari
+          - generic "54 trang" [ref=e80]: "54"
+      - generic [ref=e81]:
+        - heading "Manga109" [level=2] [ref=e82]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e83] [cursor=pointer]:
+          - generic [ref=e86]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e87]: "40"
+        - button "Hamlet 40 trang" [ref=e88] [cursor=pointer]:
+          - generic [ref=e91]: Hamlet
+          - generic "40 trang" [ref=e92]: "40"
+        - button "PrismHeart 40 trang" [ref=e93] [cursor=pointer]:
+          - generic [ref=e96]: PrismHeart
+          - generic "40 trang" [ref=e97]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e98] [cursor=pointer]:
+          - generic [ref=e101]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e102]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e103] [cursor=pointer]:
+          - generic [ref=e106]: YumeNoKayoiji
+          - generic "40 trang" [ref=e107]: "40"
+      - generic [ref=e1310]:
+        - heading "Tải lên" [level=2] [ref=e1311]
+        - generic [ref=e1312]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=e1391] [cursor=pointer]:
+            - generic [ref=e1316]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=e1392]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=e1319] [cursor=pointer]
+    - generic [ref=e7]:
+      - generic [ref=e8]: Tải xong 15 trang · 1:25
+      - generic [ref=e9]:
+        - generic [aria-hidden] [ref=e1393]: Tải xong 15 trang · 1:25
+        - button "Tải trang lên" [ref=e1394] [cursor=pointer]
+      - generic [ref=e1324]:
+        - generic [ref=e1414]: Đã dịch 15 trang · 1:38
+        - button "Dịch lại cả bộ… ≈ 30 lượt gọi" [ref=e1415] [cursor=pointer]:
+          - text: Dịch lại cả bộ…
+          - generic [ref=e1416]: ≈ 30 lượt gọi
+      - generic [ref=e11]:
+        - generic [ref=e13]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [ref=e26] [cursor=pointer]
+      - button "Trang sau" [ref=e29] [cursor=pointer]
+      - generic [ref=e32]:
+        - heading "Uchi no Nyan – demo live" [level=1] [ref=e1327]
+        - generic [ref=e1328]: Trang 2 / 15 · Hiện tại
+      - generic [ref=e34]:
+        - group "Chế độ xem" [ref=e35]:
+          - button "Đọc" [pressed] [ref=e36] [cursor=pointer]
+          - button "So sánh" [ref=e37] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e38] [cursor=pointer]
+          - button "Số liệu" [ref=e39] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [ref=e40] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e43] [cursor=pointer]': "?"
+        - button "Hiện chữ Nhật" [active] [ref=e1687] [cursor=pointer]
+        - generic [ref=e1329]: Đã dịch xong · 1:38
+        - generic "Đã dịch 15 trang · 1:38" [ref=e1418]: Mất 1:38
+        - generic [ref=e1419]:
+          - button "Dịch lại trang…" [ref=e1420] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=e1421] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e44] [cursor=pointer]
+    - alert
+    - main [ref=e47]:
+      - generic [ref=e1688]:
+        - img "Trang 2 vẽ lại bằng tiếng Việt" [ref=e1691] [cursor=pointer]
+        - group "Thu phóng" [ref=e1692]:
+          - button "Thu nhỏ" [disabled] [ref=e1693]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e1694] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e1695] [cursor=pointer]: +
+        - alert
+        - status
+      - slider "Trang" [ref=e1362] [cursor=pointer]
+  - complementary "Lời thoại" [ref=e49]:
+    - generic [ref=e50]:
+      - heading "Lời thoại" [level=2] [ref=e51]
+      - text: 26 bóng · 3 có cặp · 0 cần xem lại
+    - listbox "Lời thoại" [ref=e1498]:
+      - option "1 (boy, glasses, short dark hair) → chưa rõ người nghe Phát hiện thứ ghê gớm!! すごいのハッケン!!" [ref=e1499]:
+        - generic [ref=e1500]: "1"
+        - generic [ref=e1501]:
+          - generic [ref=e1502]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1504]: Phát hiện thứ ghê gớm!!
+          - paragraph [ref=e1505]: すごいのハッケン!!
+      - option "2 (boy, glasses, short dark hair) → chưa rõ người nghe Dưới gầm giường thì không bị ai quấy rầy, cứ từ từ... ベッドの下ならジャマされずにゆっくり..." [ref=e1506]:
+        - generic [ref=e1507]: "2"
+        - generic [ref=e1508]:
+          - generic [ref=e1509]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1511]: Dưới gầm giường thì không bị ai quấy rầy, cứ từ từ...
+          - paragraph [ref=e1512]: ベッドの下ならジャマされずにゆっくり...
+      - option "3 (boy, glasses, short dark hair) → (cat, calico, on page) tớ – cậu Suy luận Ra đây nào Nana! 出てきなさいナナ!" [ref=e1513]:
+        - generic [ref=e1514]: "3"
+        - generic [ref=e1515]:
+          - generic [ref=e1516]:
+            - generic [ref=e1517]: (boy, glasses, short dark hair) → (cat, calico, on page)
+            - generic [ref=e1518]: tớ – cậu
+            - generic [ref=e1519]: Suy luận
+          - paragraph [ref=e1520]: Ra đây nào Nana!
+          - paragraph [ref=e1521]: 出てきなさいナナ!
+      - option "4 (cat, calico, on page) → chưa rõ người nghe Tức chết đi được! Vất vả bắt được mà! あったまきちゃう!せっかくつかまえたのに!" [ref=e1522]:
+        - generic [ref=e1523]: "4"
+        - generic [ref=e1524]:
+          - generic [ref=e1525]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1527]: Tức chết đi được! Vất vả bắt được mà!
+          - paragraph [ref=e1528]: あったまきちゃう!せっかくつかまえたのに!
+      - option "5 (cat, calico, on page) → chưa rõ người nghe ...Được thôi! ...いいわ!" [ref=e1529]:
+        - generic [ref=e1530]: "5"
+        - generic [ref=e1531]:
+          - generic [ref=e1532]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1534]: ...Được thôi!
+          - paragraph [ref=e1535]: ...いいわ!
+      - option "6 (cat, calico, on page) → (boy, glasses, short dark hair) tớ – cậu Theo sổ Đã thế thì tớ sẽ đọ sức với cậu, chủ nhân! こーなったらご主人さまと根くらべよ!" [ref=e1536]:
+        - generic [ref=e1537]: "6"
+        - generic [ref=e1538]:
+          - generic [ref=e1539]:
+            - generic [ref=e1540]: (cat, calico, on page) → (boy, glasses, short dark hair)
+            - generic [ref=e1541]: tớ – cậu
+            - generic [ref=e1542]: Theo sổ
+          - paragraph [ref=e1543]: Đã thế thì tớ sẽ đọ sức với cậu, chủ nhân!
+          - paragraph [ref=e1544]: こーなったらご主人さまと根くらべよ!
+      - option "7 (boy, glasses, short dark hair) → chưa rõ người nghe Uwa! うわ!" [ref=e1545]:
+        - generic [ref=e1546]: "7"
+        - generic [ref=e1547]:
+          - generic [ref=e1548]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1550]: Uwa!
+          - paragraph [ref=e1551]: うわ!
+      - option "8 (boy, glasses, short dark hair) → chưa rõ người nghe Cái gì thế này!? Không phải thằn lằn à!? なんだこれ!?トカゲじゃない!?" [ref=e1552]:
+        - generic [ref=e1553]: "8"
+        - generic [ref=e1554]:
+          - generic [ref=e1555]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1557]: Cái gì thế này!? Không phải thằn lằn à!?
+          - paragraph [ref=e1558]: なんだこれ!?トカゲじゃない!?
+      - option "9 (boy, glasses, short dark hair) → chưa rõ người nghe Đây là... thạch sùng!? これって...ヤモリ!?" [ref=e1559]:
+        - generic [ref=e1560]: "9"
+        - generic [ref=e1561]:
+          - generic [ref=e1562]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1564]: Đây là... thạch sùng!?
+          - paragraph [ref=e1565]: これって...ヤモリ!?
+      - option "10 (boy, glasses, short dark hair) → chưa rõ người nghe Ở mấy vùng quê cũng có à!? あの田舎とかにいる!?" [ref=e1566]:
+        - generic [ref=e1567]: "10"
+        - generic [ref=e1568]:
+          - generic [ref=e1569]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1571]: Ở mấy vùng quê cũng có à!?
+          - paragraph [ref=e1572]: あの田舎とかにいる!?
+      - option "11 Dẫn chuyện Đệ tử Pudding 1 tuổi 弟子のプリン1さい" [ref=e1573]:
+        - generic [ref=e1574]: "11"
+        - generic [ref=e1575]:
+          - generic [ref=e1576]: Dẫn chuyện
+          - paragraph [ref=e1578]: Đệ tử Pudding 1 tuổi
+          - paragraph [ref=e1579]: 弟子のプリン1さい
+      - option "12 (cat, calico, on page) → chưa rõ người nghe Aga... あが..." [ref=e1580]:
+        - generic [ref=e1581]: "12"
+        - generic [ref=e1582]:
+          - generic [ref=e1583]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1585]: Aga...
+          - paragraph [ref=e1586]: あが...
+      - option "13 (boy, glasses, short dark hair) → chưa rõ người nghe A, lại thạch sùng nữa! あっまたヤモリ!" [ref=e1587]:
+        - generic [ref=e1588]: "13"
+        - generic [ref=e1589]:
+          - generic [ref=e1590]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1592]: A, lại thạch sùng nữa!
+          - paragraph [ref=e1593]: あっまたヤモリ!
+      - option "14 (cat, calico, on page) → chưa rõ người nghe Lại nữa! またっ!" [ref=e1594]:
+        - generic [ref=e1595]: "14"
+        - generic [ref=e1596]:
+          - generic [ref=e1597]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1599]: Lại nữa!
+          - paragraph [ref=e1600]: またっ!
+      - option "15 (cat, calico, on page) → chưa rõ người nghe Lại nữa! またっ!" [ref=e1601]:
+        - generic [ref=e1602]: "15"
+        - generic [ref=e1603]:
+          - generic [ref=e1604]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1606]: Lại nữa!
+          - paragraph [ref=e1607]: またっ!
+      - option "16 Dẫn chuyện Cứ thế lặp đi lặp lại bắt rồi thả 8 lần, kết quả là... こうしてキャッチ8リリースをくり返した結果..." [ref=e1608]:
+        - generic [ref=e1609]: "16"
+        - generic [ref=e1610]:
+          - generic [ref=e1611]: Dẫn chuyện
+          - paragraph [ref=e1613]: Cứ thế lặp đi lặp lại bắt rồi thả 8 lần, kết quả là...
+          - paragraph [ref=e1614]: こうしてキャッチ8リリースをくり返した結果...
+      - option "17 (boy, glasses, short dark hair) → (cat, calico, on page) tớ – cậu Theo sổ Cậu bắt ở đâu ra thế hả! どっから捕まえてきたんだよお前!" [ref=e1615]:
+        - generic [ref=e1616]: "17"
+        - generic [ref=e1617]:
+          - generic [ref=e1618]:
+            - generic [ref=e1619]: (boy, glasses, short dark hair) → (cat, calico, on page)
+            - generic [ref=e1620]: tớ – cậu
+            - generic [ref=e1621]: Theo sổ
+          - paragraph [ref=e1622]: Cậu bắt ở đâu ra thế hả!
+          - paragraph [ref=e1623]: どっから捕まえてきたんだよお前!
+      - option "18 (boy, glasses, short dark hair) → chưa rõ người nghe Lần đầu tớ thấy đấy! Khu dân cư thế này mà cũng có! 初めて見たよ!こんな住宅地にもいるんだ!" [ref=e1624]:
+        - generic [ref=e1625]: "18"
+        - generic [ref=e1626]:
+          - generic [ref=e1627]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1629]: Lần đầu tớ thấy đấy! Khu dân cư thế này mà cũng có!
+          - paragraph [ref=e1630]: 初めて見たよ!こんな住宅地にもいるんだ!
+      - option "19 (boy, glasses, short dark hair) → chưa rõ người nghe Hiếm thật đấy~ めずらしいな〜" [ref=e1631]:
+        - generic [ref=e1632]: "19"
+        - generic [ref=e1633]:
+          - generic [ref=e1634]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1636]: Hiếm thật đấy~
+          - paragraph [ref=e1637]: めずらしいな〜
+      - option "20 (boy, glasses, short dark hair) → chưa rõ người nghe Nhưng thả thôi! でもリリース!" [ref=e1638]:
+        - generic [ref=e1639]: "20"
+        - generic [ref=e1640]:
+          - generic [ref=e1641]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1643]: Nhưng thả thôi!
+          - paragraph [ref=e1644]: でもリリース!
+      - option "21 Dẫn chuyện Tớ vẫn tiếp tục tiến hóa! さらにあたしは進化をつづける!" [ref=e1645]:
+        - generic [ref=e1646]: "21"
+        - generic [ref=e1647]:
+          - generic [ref=e1648]: Dẫn chuyện
+          - paragraph [ref=e1650]: Tớ vẫn tiếp tục tiến hóa!
+          - paragraph [ref=e1651]: さらにあたしは進化をつづける!
+      - option "22 Dẫn chuyện Thế là đã nhân giống thạch sùng thành công mỹ mãn! ヤモリの繁殖にみごと成功したのでした!" [ref=e1652]:
+        - generic [ref=e1653]: "22"
+        - generic [ref=e1654]:
+          - generic [ref=e1655]: Dẫn chuyện
+          - paragraph [ref=e1657]: Thế là đã nhân giống thạch sùng thành công mỹ mãn!
+          - paragraph [ref=e1658]: ヤモリの繁殖にみごと成功したのでした!
+      - option "23 (cat, calico, on page) → chưa rõ người nghe Thế này thì lúc nào cũng tha hồ đi săn! これでいっでも狩りほうだい!" [ref=e1659]:
+        - generic [ref=e1660]: "23"
+        - generic [ref=e1661]:
+          - generic [ref=e1662]: (cat, calico, on page) → chưa rõ người nghe
+          - paragraph [ref=e1664]: Thế này thì lúc nào cũng tha hồ đi săn!
+          - paragraph [ref=e1665]: これでいっでも狩りほうだい!
+      - option "24 Dẫn chuyện Cuối cùng đã bắt được thứ mà mọi con mèo đều khao khát... chuột!! ついにすべてのネコのあこがれ...ネズミをゲット!!" [ref=e1666]:
+        - generic [ref=e1667]: "24"
+        - generic [ref=e1668]:
+          - generic [ref=e1669]: Dẫn chuyện
+          - paragraph [ref=e1671]: Cuối cùng đã bắt được thứ mà mọi con mèo đều khao khát... chuột!!
+          - paragraph [ref=e1672]: ついにすべてのネコのあこがれ...ネズミをゲット!!
+      - option "25 (boy, glasses, short dark hair) → chưa rõ người nghe Au... あう..." [ref=e1673]:
+        - generic [ref=e1674]: "25"
+        - generic [ref=e1675]:
+          - generic [ref=e1676]: (boy, glasses, short dark hair) → chưa rõ người nghe
+          - paragraph [ref=e1678]: Au...
+          - paragraph [ref=e1679]: あう...
+      - option "26 Dẫn chuyện Ánh mắt đầy kính trọng そんけーのまなざし" [ref=e1680]:
+        - generic [ref=e1681]: "26"
+        - generic [ref=e1682]:
+          - generic [ref=e1683]: Dẫn chuyện
+          - paragraph [ref=e1685]: Ánh mắt đầy kính trọng
+          - paragraph [ref=e1686]: そんけーのまなざし

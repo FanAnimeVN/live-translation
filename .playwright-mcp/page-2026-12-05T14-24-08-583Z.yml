@@ -1,0 +1,151 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e54]:
+        - heading "OpenMantra" [level=2] [ref=e55]
+        - button "Tojime no siora 46 trang" [active] [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: Tojime no siora
+          - generic "46 trang" [ref=e60]: "46"
+        - button "Balloon dream 38 trang" [ref=e61] [cursor=pointer]:
+          - generic [ref=e64]: Balloon dream
+          - generic "38 trang" [ref=e65]: "38"
+        - button "Tencho isoro 40 trang" [ref=e66] [cursor=pointer]:
+          - generic [ref=e69]: Tencho isoro
+          - generic "40 trang" [ref=e70]: "40"
+        - button "Boureisougi 36 trang" [ref=e71] [cursor=pointer]:
+          - generic [ref=e74]: Boureisougi
+          - generic "36 trang" [ref=e75]: "36"
+        - button "Rasetugari 54 trang" [ref=e76] [cursor=pointer]:
+          - generic [ref=e79]: Rasetugari
+          - generic "54 trang" [ref=e80]: "54"
+      - generic [ref=e81]:
+        - heading "Manga109" [level=2] [ref=e82]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e83] [cursor=pointer]:
+          - generic [ref=e86]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e87]: "40"
+        - button "Hamlet 40 trang" [ref=e88] [cursor=pointer]:
+          - generic [ref=e91]: Hamlet
+          - generic "40 trang" [ref=e92]: "40"
+        - button "PrismHeart 40 trang" [ref=e93] [cursor=pointer]:
+          - generic [ref=e96]: PrismHeart
+          - generic "40 trang" [ref=e97]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e98] [cursor=pointer]:
+          - generic [ref=e101]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e102]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e103] [cursor=pointer]:
+          - generic [ref=e106]: YumeNoKayoiji
+          - generic "40 trang" [ref=e107]: "40"
+    - generic [ref=e7]:
+      - button "Tải trang lên" [ref=e10] [cursor=pointer]
+      - button "Dịch cả bộ ≈ 92 lượt gọi" [ref=e109] [cursor=pointer]:
+        - text: Dịch cả bộ
+        - generic [ref=e110]: ≈ 92 lượt gọi
+      - generic [ref=e11]:
+        - generic [ref=e13]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [ref=e26] [cursor=pointer]
+      - button "Trang sau" [ref=e29] [cursor=pointer]
+      - generic [ref=e32]:
+        - heading "Tojime no siora" [level=1] [ref=e111]
+        - generic [ref=e112]: Trang 5 / 46
+      - generic [ref=e34]:
+        - group "Chế độ xem" [ref=e35]:
+          - button "Đọc" [pressed] [ref=e36] [cursor=pointer]
+          - button "So sánh" [ref=e37] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e38] [cursor=pointer]
+          - button "Số liệu" [ref=e39] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [ref=e40] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e43] [cursor=pointer]': "?"
+        - generic [ref=e114]:
+          - button "Dịch trang" [ref=e115] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=e116] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e44] [cursor=pointer]
+    - alert
+    - main [ref=e47]:
+      - generic [ref=e119]:
+        - 'group "Trang 5: 17 bóng thoại" [ref=e192]':
+          - generic [ref=e193] [cursor=pointer]: "1"
+          - generic [ref=e196] [cursor=pointer]: "2"
+          - generic [ref=e199] [cursor=pointer]: "3"
+          - generic [ref=e202] [cursor=pointer]: "4"
+          - generic [ref=e205] [cursor=pointer]: "5"
+          - generic [ref=e208] [cursor=pointer]: "6"
+          - generic [ref=e211] [cursor=pointer]: "7"
+          - generic [ref=e214] [cursor=pointer]: "8"
+          - generic [ref=e217] [cursor=pointer]: "9"
+          - generic [ref=e220] [cursor=pointer]: "10"
+          - generic [ref=e223] [cursor=pointer]: "11"
+          - generic [ref=e226] [cursor=pointer]: "12"
+          - generic [ref=e229] [cursor=pointer]: "13"
+          - generic [ref=e232] [cursor=pointer]: "14"
+          - generic [ref=e235] [cursor=pointer]: "15"
+          - generic [ref=e238] [cursor=pointer]: "16"
+          - generic [ref=e241] [cursor=pointer]: "17"
+        - group "Thu phóng" [ref=e129]:
+          - button "Thu nhỏ" [disabled] [ref=e130]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e131] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e132] [cursor=pointer]: +
+      - slider "Trang" [ref=e134] [cursor=pointer]
+  - complementary "Lời thoại" [ref=e49]:
+    - generic [ref=e50]:
+      - heading "Lời thoại" [level=2] [ref=e51]
+      - text: 17 bóng
+    - generic [ref=e244]:
+      - paragraph [ref=e245]: "Trang này chưa dịch. Bấm Dịch trang: các trang trước cũng được dịch theo thứ tự để giữ ngữ cảnh."
+      - listbox "Lời thoại" [ref=e246]:
+        - option "1 マフィア舐めんのも大概にしやがれ" [ref=e247]:
+          - generic [ref=e248]: "1"
+          - paragraph [ref=e250]: マフィア舐めんのも大概にしやがれ
+        - option "2 あっ" [ref=e251]:
+          - generic [ref=e252]: "2"
+          - paragraph [ref=e254]: あっ
+        - option "3 閉じ眼が用心棒だ?" [ref=e255]:
+          - generic [ref=e256]: "3"
+          - paragraph [ref=e258]: 閉じ眼が用心棒だ?
+        - option "4 腰の銃でイかれた脳みそぶちまけてみるか?" [ref=e259]:
+          - generic [ref=e260]: "4"
+          - paragraph [ref=e262]: 腰の銃でイかれた脳みそぶちまけてみるか?
+        - option "5 あ?" [ref=e263]:
+          - generic [ref=e264]: "5"
+          - paragraph [ref=e266]: あ?
+        - option "6 あ、あの..." [ref=e267]:
+          - generic [ref=e268]: "6"
+          - paragraph [ref=e270]: あ、あの...
+        - option "7 ちょっとやめてよ!こんなとこで!" [ref=e271]:
+          - generic [ref=e272]: "7"
+          - paragraph [ref=e274]: ちょっとやめてよ!こんなとこで!
+        - option "8 ..." [ref=e275]:
+          - generic [ref=e276]: "8"
+          - paragraph [ref=e278]: ...
+        - option "9 ん?" [ref=e279]:
+          - generic [ref=e280]: "9"
+          - paragraph [ref=e282]: ん?
+        - option "10 お前もしかして" [ref=e283]:
+          - generic [ref=e284]: "10"
+          - paragraph [ref=e286]: お前もしかして
+        - option "11 女か?" [ref=e287]:
+          - generic [ref=e288]: "11"
+          - paragraph [ref=e290]: 女か?
+        - option "12 えっはい...そうですけど..." [ref=e291]:
+          - generic [ref=e292]: "12"
+          - paragraph [ref=e294]: えっはい...そうですけど...
+        - option "13 ほぉ" [ref=e295]:
+          - generic [ref=e296]: "13"
+          - paragraph [ref=e298]: ほぉ
+        - option "14 面見せてみろ" [ref=e299]:
+          - generic [ref=e300]: "14"
+          - paragraph [ref=e302]: 面見せてみろ
+        - option "15 えっ" [ref=e303]:
+          - generic [ref=e304]: "15"
+          - paragraph [ref=e306]: えっ
+        - option "16 閉じ眼でも器量が良けりゃ貿い手は..." [ref=e307]:
+          - generic [ref=e308]: "16"
+          - paragraph [ref=e310]: 閉じ眼でも器量が良けりゃ貿い手は...
+        - option "17 やっちょっと...!" [ref=e311]:
+          - generic [ref=e312]: "17"
+          - paragraph [ref=e314]: やっちょっと...!

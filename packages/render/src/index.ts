@@ -57,6 +57,14 @@ const MAX_MID_FREE = 0.08;
 const MAX_MID_BUBBLE = 0.12;
 /** Glyph-shaped ink left in the text core above this share means lettering would sit on leftover Japanese. */
 export const MAX_RESIDUE = 0.02;
+/**
+ * Glyph ink left in a balloon's text boxes, as a share of one character's area (charSize²), above
+ * which it waits for inpainting whatever its share of the boxes. On the team's 374 demo pages
+ * (OpenMantra and Manga109, no patches) 0.1 caught 16 of the 76 balloons still holding a glyph-sized
+ * blob after erasing and 2 of the 3793 without one; a needless inpaint costs less than lettering
+ * beside Japanese.
+ */
+export const LEFTOVER_GLYPH = 0.1;
 /** Free text at least this many times taller than wide is a column: it may be lettered along it. */
 const COLUMN_RATIO = 3.5;
 /** Clear space kept between two regions' lettering, px. */
@@ -267,12 +275,20 @@ export function renderTranslation(
       maxMid: r.bubble ? MAX_MID_BUBBLE : MAX_MID_FREE,
       charSize,
       glyphBoxes,
+      textBoxes: r.members,
     });
     let residue = erase.mode === "skipped" ? Infinity : glyphResidue(img, erase.mode === "glyph" && glyphBoxes ? glyphBoxes : area_, charSize);
     if (residue > MAX_RESIDUE && r.bubble) residue = retouch(img, r, area_, erase.bg, charSize, erase.interior);
     // Hollow outlined letters crossing a burst's edge join the outline: the fill leaves them all and
     // the residue test (glyph-shaped ink) can miss thin outlines. Most of a balloon's text ink must be gone.
     if (r.bubble && inkBefore >= 0.04 && coreInk(img, area_) > 0.5 * inkBefore) residue = Infinity;
+    // The residue test trims the rim of each box, where a glyph close to a frame survives the fill as outline.
+    if (r.bubble && residue <= MAX_RESIDUE) {
+      const rim = glyphResidue(img, r.members.map(untrimmed), charSize);
+      residue = Math.max(residue, rim);
+      // One glyph left there is well under 2% of a big balloon's text: judged by its own size too.
+      if (charSize && rim * r.members.reduce((a, m) => a + area(m), 0) > LEFTOVER_GLYPH * charSize * charSize) residue = Infinity;
+    }
     // Text boxes reaching well out of the balloon (a shout running past a burst's edge into speed
     // lines): the balloon fill stops at the edge, so the strokes out there are erased like free text
     // (line work kept). Kept only when that comes out clean: sending the whole balloon to the
@@ -684,6 +700,9 @@ function stripsOutside(boxes: Box[], b: Box): Box[] {
   }
   return out;
 }
+
+/** The box whose core (outer 12% trimmed, as `glyphResidue` does) is `m` itself. */
+const untrimmed = (m: Box): Box => ({ x: m.x - (m.w * 0.12) / 0.76, y: m.y - (m.h * 0.12) / 0.76, w: m.w / 0.76, h: m.h / 0.76 });
 
 /** Share of dark pixels in the cores of the text boxes (outer 15% left out: a small balloon's outline runs there). */
 function coreInk(img: RGBAImage, boxes: Box[]): number {

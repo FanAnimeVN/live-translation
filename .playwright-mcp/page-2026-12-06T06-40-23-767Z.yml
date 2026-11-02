@@ -1,0 +1,111 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e7]:
+        - heading "OpenMantra" [level=2] [ref=e8]
+        - button "Tojime no siora 46 trang" [ref=e9] [cursor=pointer]:
+          - generic [ref=e12]: Tojime no siora
+          - generic "46 trang" [ref=e13]: "46"
+        - button "Balloon dream 38 trang" [ref=e14] [cursor=pointer]:
+          - generic [ref=e17]: Balloon dream
+          - generic "38 trang" [ref=e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=e19] [cursor=pointer]:
+          - generic [ref=e22]: Tencho isoro
+          - generic "40 trang" [ref=e23]: "40"
+        - button "Boureisougi 36 trang" [ref=e24] [cursor=pointer]:
+          - generic [ref=e27]: Boureisougi
+          - generic "36 trang" [ref=e28]: "36"
+        - button "Rasetugari 54 trang" [ref=e29] [cursor=pointer]:
+          - generic [ref=e32]: Rasetugari
+          - generic "54 trang" [ref=e33]: "54"
+      - generic [ref=e34]:
+        - heading "Manga109" [level=2] [ref=e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e36] [cursor=pointer]:
+          - generic [ref=e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e40]: "40"
+        - button "Hamlet 40 trang" [ref=e41] [cursor=pointer]:
+          - generic [ref=e44]: Hamlet
+          - generic "40 trang" [ref=e45]: "40"
+        - button "PrismHeart 40 trang" [ref=e46] [cursor=pointer]:
+          - generic [ref=e49]: PrismHeart
+          - generic "40 trang" [ref=e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e51] [cursor=pointer]:
+          - generic [ref=e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=e60]: "40"
+      - generic [ref=e61]:
+        - heading "Tải lên" [level=2] [ref=e62]
+        - generic [ref=e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=e64] [cursor=pointer]:
+            - generic [ref=e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=e69] [cursor=pointer]
+    - generic [ref=e73]:
+      - button "Tải trang lên" [ref=e76] [cursor=pointer]
+      - button "Dịch cả bộ ≈ 46 lượt gọi · ~$0.02" [ref=e106] [cursor=pointer]:
+        - text: Dịch cả bộ
+        - generic [ref=e107]: ≈ 46 lượt gọi · ~$0.02
+      - generic [ref=e77]:
+        - generic [ref=e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e82] [cursor=pointer]
+  - generic [ref=e86]:
+    - banner [ref=e87]:
+      - button "Đóng thanh bên" [expanded] [ref=e88] [cursor=pointer]
+      - button "Trang trước" [ref=e92] [cursor=pointer]
+      - button "Trang sau" [active] [ref=e95] [cursor=pointer]
+      - generic [ref=e98]:
+        - heading "Tojime no siora" [level=1] [ref=e108]
+        - generic [ref=e109]: Trang 2 / 46
+      - generic [ref=e100]:
+        - group "Chế độ xem" [ref=e171]:
+          - button "Đọc" [pressed] [ref=e172] [cursor=pointer]
+          - button "So sánh" [ref=e173] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e174] [cursor=pointer]
+          - button "Số liệu" [ref=e175] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [disabled] [ref=e176] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e179] [cursor=pointer]': "?"
+        - generic [ref=e111]:
+          - button "Dịch trang" [ref=e112] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=e113] [cursor=pointer]
+        - switch "Khám phá" [checked] [ref=e101] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e180] [cursor=pointer]
+    - alert
+    - main [ref=e103]:
+      - generic [ref=e116]:
+        - 'group "Trang 2: 5 bóng thoại" [ref=e204]':
+          - generic [ref=e205] [cursor=pointer]: "1"
+          - generic [ref=e208] [cursor=pointer]: "2"
+          - generic [ref=e211] [cursor=pointer]: "3"
+          - generic [ref=e214] [cursor=pointer]: "4"
+          - generic [ref=e217] [cursor=pointer]: "5"
+        - group "Thu phóng" [ref=e119]:
+          - button "Thu nhỏ" [disabled] [ref=e120]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e121] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e122] [cursor=pointer]: +
+      - slider "Trang" [ref=e124] [cursor=pointer]
+  - complementary "Lời thoại" [ref=e190]:
+    - generic [ref=e191]:
+      - heading "Lời thoại" [level=2] [ref=e192]
+      - text: 5 bóng
+    - generic [ref=e220]:
+      - paragraph [ref=e221]: "Trang này chưa dịch. Bấm Dịch trang: các trang trước cũng được dịch theo thứ tự để giữ ngữ cảnh."
+      - listbox "Lời thoại" [ref=e222]:
+        - option "1 だからっ" [ref=e223]:
+          - generic [ref=e224]: "1"
+          - paragraph [ref=e226]: だからっ
+        - option "2 知らないって言ってるだろっ" [ref=e227]:
+          - generic [ref=e228]: "2"
+          - paragraph [ref=e230]: 知らないって言ってるだろっ
+        - option "3 そんな借金なんて!" [ref=e231]:
+          - generic [ref=e232]: "3"
+          - paragraph [ref=e234]: そんな借金なんて!
+        - option "4 そうは言ってもなぁ" [ref=e235]:
+          - generic [ref=e236]: "4"
+          - paragraph [ref=e238]: そうは言ってもなぁ
+        - option "5 レーネ..." [ref=e239]:
+          - generic [ref=e240]: "5"
+          - paragraph [ref=e242]: レーネ...

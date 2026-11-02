@@ -1,0 +1,131 @@
+- generic [ref=f2e3]:
+  - navigation "Bộ truyện" [ref=f2e4]:
+    - generic [ref=f2e5]: Manga Ja → Vi
+    - generic [ref=f2e6]:
+      - generic [ref=f2e7]:
+        - heading "OpenMantra" [level=2] [ref=f2e8]
+        - button "Tojime no siora 46 trang" [ref=f2e9] [cursor=pointer]:
+          - generic [ref=f2e12]: Tojime no siora
+          - generic "46 trang" [ref=f2e13]: "46"
+        - button "Balloon dream 38 trang" [ref=f2e14] [cursor=pointer]:
+          - generic [ref=f2e17]: Balloon dream
+          - generic "38 trang" [ref=f2e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=f2e19] [cursor=pointer]:
+          - generic [ref=f2e22]: Tencho isoro
+          - generic "40 trang" [ref=f2e23]: "40"
+        - button "Boureisougi 36 trang" [ref=f2e24] [cursor=pointer]:
+          - generic [ref=f2e27]: Boureisougi
+          - generic "36 trang" [ref=f2e28]: "36"
+        - button "Rasetugari 54 trang" [ref=f2e29] [cursor=pointer]:
+          - generic [ref=f2e32]: Rasetugari
+          - generic "54 trang" [ref=f2e33]: "54"
+      - generic [ref=f2e34]:
+        - heading "Manga109" [level=2] [ref=f2e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=f2e36] [cursor=pointer]:
+          - generic [ref=f2e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=f2e40]: "40"
+        - button "Hamlet 40 trang" [ref=f2e41] [cursor=pointer]:
+          - generic [ref=f2e44]: Hamlet
+          - generic "40 trang" [ref=f2e45]: "40"
+        - button "PrismHeart 40 trang" [ref=f2e46] [cursor=pointer]:
+          - generic [ref=f2e49]: PrismHeart
+          - generic "40 trang" [ref=f2e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=f2e51] [cursor=pointer]:
+          - generic [ref=f2e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=f2e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=f2e56] [cursor=pointer]:
+          - generic [ref=f2e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=f2e60]: "40"
+      - generic [ref=f2e61]:
+        - heading "Tải lên" [level=2] [ref=f2e62]
+        - generic [ref=f2e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=f2e64] [cursor=pointer]:
+            - generic [ref=f2e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=f2e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=f2e69] [cursor=pointer]
+    - generic [ref=f2e73]:
+      - button "Tải trang lên" [ref=f2e76] [cursor=pointer]
+      - generic [ref=f2e105]:
+        - generic [ref=f2e377]: Đã dịch đối chiếu 15 trang · 0 s
+        - button "Dịch lại cả bộ… ≈ 30 lượt gọi · ~$0.010" [ref=f2e378] [cursor=pointer]:
+          - text: Dịch lại cả bộ…
+          - generic [ref=f2e379]: ≈ 30 lượt gọi · ~$0.010
+      - generic [ref=f2e77]:
+        - generic [ref=f2e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=f2e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=f2e82] [cursor=pointer]
+  - generic [ref=f2e86]:
+    - banner [ref=f2e87]:
+      - button "Đóng thanh bên" [expanded] [ref=f2e88] [cursor=pointer]
+      - button "Trang trước" [ref=f2e92] [cursor=pointer]
+      - button "Trang sau" [ref=f2e95] [cursor=pointer]
+      - generic [ref=f2e98]:
+        - heading "Uchi no Nyan – demo live" [level=1] [ref=f2e108]
+        - generic [ref=f2e109]: Trang 2 / 15 · Hiện tại
+      - generic [ref=f2e100]:
+        - button "Hiện tiếng Việt" [pressed] [ref=f2e598] [cursor=pointer]
+        - generic [ref=f2e110]: Đã dịch xong · 0 s
+        - generic "Đã dịch đối chiếu 15 trang · 0 s" [ref=f2e380]: Mất 0 s
+        - generic [ref=f2e381]:
+          - button "Dịch lại trang…" [ref=f2e382] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=f2e383] [cursor=pointer]
+        - switch "Khám phá" [ref=f2e101] [cursor=pointer]
+    - alert
+    - main [ref=f2e103]:
+      - group "Thu phóng" [ref=f2e681]:
+        - button "Thu nhỏ" [disabled] [ref=f2e682]: −
+        - button "Đang phóng 100%, bấm để vừa khung" [ref=f2e683] [cursor=pointer]: 100%
+        - button "Phóng to" [ref=f2e684] [cursor=pointer]: +
+      - slider "Trang" [ref=f2e582] [cursor=pointer]
+  - dialog "Cài đặt" [ref=f2e685]:
+    - generic [ref=f2e686]:
+      - heading "Cài đặt" [level=2] [ref=f2e687]
+      - group "Mô hình dịch" [ref=f2e688]:
+        - generic [ref=f2e690]:
+          - group "Mô hình dịch" [ref=f2e691]:
+            - button "Remote API" [pressed] [ref=f2e692] [cursor=pointer]
+            - button "Local" [ref=f2e693] [cursor=pointer]
+          - 'button "Giải thích: mô hình dịch" [ref=f2e695] [cursor=pointer]': "?"
+        - generic [ref=f2e696]:
+          - checkbox "Lưu câu trả lời của mô hình" [checked] [ref=f2e697]
+          - text: Lưu câu trả lời của mô hình
+        - generic [ref=f2e698]:
+          - generic [ref=f2e699]:
+            - checkbox "Dịch đối chiếu (không sổ) cho chế độ khám phá" [active] [ref=f2e700]
+            - text: Dịch đối chiếu (không sổ) cho chế độ khám phá
+          - 'button "Giải thích: dịch đối chiếu" [ref=f2e702] [cursor=pointer]': "?"
+        - paragraph [ref=f2e703]: "Từ lúc mở app: 0 lượt gọi mô hình · trung bình <$0.001 một trang"
+      - group "Thuật toán" [ref=f2e704]:
+        - generic [ref=f2e706]:
+          - generic [ref=f2e707]:
+            - generic [ref=f2e708]: "θ: ngưỡng tin cậy xưng hô"
+            - 'button "Giải thích: θ" [ref=f2e709] [cursor=pointer]': "?"
+          - 'slider "θ: ngưỡng tin cậy xưng hô" [ref=f2e710]': "0.7"
+          - status [ref=f2e711]: "0.70"
+        - generic [ref=f2e712]:
+          - generic [ref=f2e713]:
+            - generic [ref=f2e714]: "k: kích thước FIFO Tier 4"
+            - 'button "Giải thích: k" [ref=f2e715] [cursor=pointer]': "?"
+          - 'slider "k: kích thước FIFO Tier 4" [ref=f2e716]': "12"
+          - status [ref=f2e717]: "12"
+        - generic [ref=f2e718]:
+          - generic [ref=f2e719]:
+            - generic [ref=f2e720]: Số trang làm mượt
+            - 'button "Giải thích: số trang làm mượt" [ref=f2e721] [cursor=pointer]': "?"
+          - slider "Số trang làm mượt" [ref=f2e722]: "2"
+          - status [ref=f2e723]: "2"
+        - generic [ref=f2e724]:
+          - generic [ref=f2e725]:
+            - checkbox "Cô lập hồi tưởng (timeline gate)" [checked] [ref=f2e726]
+            - text: Cô lập hồi tưởng (timeline gate)
+          - 'button "Giải thích: cô lập hồi tưởng" [ref=f2e728] [cursor=pointer]': "?"
+      - group "Giao diện" [ref=f2e729]:
+        - group "Giao diện" [ref=f2e731]:
+          - button "Theo hệ thống" [pressed] [ref=f2e732] [cursor=pointer]
+          - button "Sáng" [ref=f2e733] [cursor=pointer]
+          - button "Tối" [ref=f2e734] [cursor=pointer]
+      - group "Bộ nhớ đệm" [ref=f2e735]:
+        - button "Xoá toàn bộ bộ nhớ đệm…" [ref=f2e737] [cursor=pointer]
+      - generic [ref=f2e738]:
+        - button "Huỷ" [ref=f2e739] [cursor=pointer]
+        - button "Áp dụng" [ref=f2e740] [cursor=pointer]

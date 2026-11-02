@@ -1,0 +1,215 @@
+- generic [ref=f2e3]:
+  - navigation "Bộ truyện" [ref=f2e4]:
+    - generic [ref=f2e5]: Manga Ja → Vi
+    - generic [ref=f2e6]:
+      - generic [ref=f2e7]:
+        - heading "OpenMantra" [level=2] [ref=f2e8]
+        - button "Tojime no siora 46 trang" [ref=f2e9] [cursor=pointer]:
+          - generic [ref=f2e12]: Tojime no siora
+          - generic "46 trang" [ref=f2e13]: "46"
+        - button "Balloon dream 38 trang" [ref=f2e14] [cursor=pointer]:
+          - generic [ref=f2e17]: Balloon dream
+          - generic "38 trang" [ref=f2e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=f2e19] [cursor=pointer]:
+          - generic [ref=f2e22]: Tencho isoro
+          - generic "40 trang" [ref=f2e23]: "40"
+        - button "Boureisougi 36 trang" [ref=f2e24] [cursor=pointer]:
+          - generic [ref=f2e27]: Boureisougi
+          - generic "36 trang" [ref=f2e28]: "36"
+        - button "Rasetugari 54 trang" [ref=f2e29] [cursor=pointer]:
+          - generic [ref=f2e32]: Rasetugari
+          - generic "54 trang" [ref=f2e33]: "54"
+      - generic [ref=f2e34]:
+        - heading "Manga109" [level=2] [ref=f2e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=f2e36] [cursor=pointer]:
+          - generic [ref=f2e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=f2e40]: "40"
+        - button "Hamlet 40 trang" [ref=f2e41] [cursor=pointer]:
+          - generic [ref=f2e44]: Hamlet
+          - generic "40 trang" [ref=f2e45]: "40"
+        - button "PrismHeart 40 trang" [ref=f2e46] [cursor=pointer]:
+          - generic [ref=f2e49]: PrismHeart
+          - generic "40 trang" [ref=f2e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=f2e51] [cursor=pointer]:
+          - generic [ref=f2e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=f2e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=f2e56] [cursor=pointer]:
+          - generic [ref=f2e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=f2e60]: "40"
+      - generic [ref=f2e61]:
+        - heading "Tải lên" [level=2] [ref=f2e62]
+        - generic [ref=f2e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=f2e64] [cursor=pointer]:
+            - generic [ref=f2e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=f2e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=f2e69] [cursor=pointer]
+    - generic [ref=f2e73]:
+      - button "Tải trang lên" [ref=f2e76] [cursor=pointer]
+      - generic [ref=f2e122]:
+        - generic [ref=f2e123]: Đã dịch 4 trang · 0 s
+        - button "Dịch cả bộ ≈ 42 lượt gọi · ~$0.01" [ref=f2e124] [cursor=pointer]:
+          - text: Dịch cả bộ
+          - generic [ref=f2e125]: ≈ 42 lượt gọi · ~$0.01
+      - generic [ref=f2e77]:
+        - generic [ref=f2e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=f2e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=f2e82] [cursor=pointer]
+  - generic [ref=f2e86]:
+    - banner [ref=f2e87]:
+      - button "Đóng thanh bên" [expanded] [ref=f2e88] [cursor=pointer]
+      - button "Trang trước" [ref=f2e92] [cursor=pointer]
+      - button "Trang sau" [ref=f2e95] [cursor=pointer]
+      - generic [ref=f2e98]:
+        - heading "Tojime no siora" [level=1] [ref=f2e126]
+        - generic [ref=f2e127]: Trang 4 / 46 · Hiện tại
+      - generic [ref=f2e100]:
+        - group "Chế độ xem" [ref=f2e101]:
+          - button "Đọc" [pressed] [ref=f2e102] [cursor=pointer]
+          - button "So sánh" [ref=f2e103] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=f2e104] [cursor=pointer]
+          - button "Số liệu" [ref=f2e105] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [disabled] [ref=f2e106] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=f2e109] [cursor=pointer]': "?"
+        - button "Hiện chữ Nhật" [ref=f2e128] [cursor=pointer]
+        - generic "Đã dịch 4 trang · 0 s" [ref=f2e130]: Mất 0 s
+        - generic [ref=f2e131]:
+          - button "Dịch lại trang…" [ref=f2e132] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=f2e133] [cursor=pointer]
+        - switch "Khám phá" [checked] [ref=f2e110] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=f2e112] [cursor=pointer]
+    - alert
+    - main [ref=f2e115]:
+      - generic [ref=f2e136]:
+        - img "Trang 4 vẽ lại bằng tiếng Việt" [ref=f2e297] [cursor=pointer]
+        - group "Thu phóng" [ref=f2e140]:
+          - button "Thu nhỏ" [disabled] [ref=f2e141]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=f2e142] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=f2e143] [cursor=pointer]: +
+        - alert
+        - status
+      - slider "Trang" [ref=f2e145] [cursor=pointer]
+  - complementary "Lời thoại" [ref=f2e117]:
+    - generic [ref=f2e118]:
+      - heading "Lời thoại" [level=2] [ref=f2e119]
+      - text: 10 bóng · 6 có cặp · 0 cần xem lại
+    - generic [ref=f2e298]:
+      - listbox "Lời thoại" [ref=f2e210]:
+        - 'option "1 Bill → Siora tao – mày Theo sổ Mẹ kiếp...! てってめぇ...! XƯNG HÔ: bản dịch có đại từ nhưng lệch cặp chốt tao / mày Khoá cặp… Khoá cặp xưng hô" [selected] [ref=f2e306]':
+          - generic [ref=f2e212]: "1"
+          - generic [ref=f2e213]:
+            - generic [ref=f2e214]:
+              - generic [ref=f2e215]: Bill → Siora
+              - generic [ref=f2e216]: tao – mày
+              - generic [ref=f2e217]: Theo sổ
+            - paragraph [ref=f2e218]: Mẹ kiếp...!
+            - paragraph [ref=f2e219]: てってめぇ...!
+            - generic [ref=f2e300]:
+              - paragraph [ref=f2e301]: "XƯNG HÔ: bản dịch có đại từ nhưng lệch cặp chốt tao / mày"
+              - button "Khoá cặp…" [ref=f2e304] [cursor=pointer]
+              - dialog "Khoá cặp xưng hô" [ref=f2e307]:
+                - generic [ref=f2e308]:
+                  - generic [ref=f2e309]:
+                    - paragraph [ref=f2e310]: Bill → Siora
+                    - 'button "Giải thích: khoá cặp" [ref=f2e312] [cursor=pointer]': "?"
+                  - generic [ref=f2e313]:
+                    - text: Tự xưng
+                    - textbox "Tự xưng" [ref=f2e314]: tao
+                  - generic [ref=f2e315]:
+                    - text: Gọi người nghe
+                    - textbox "Gọi người nghe" [ref=f2e316]: mày
+                  - group "Áp dụng cho" [ref=f2e317]:
+                    - generic [ref=f2e319]:
+                      - radio "Hiện tại" [checked] [ref=f2e320]
+                      - text: Hiện tại
+                    - generic [ref=f2e321]:
+                      - radio "Hồi tưởng" [ref=f2e322]
+                      - text: Hồi tưởng
+                  - group "Từ trang" [ref=f2e323]:
+                    - generic [ref=f2e325]:
+                      - radio "Cả bộ" [ref=f2e326]
+                      - text: Cả bộ
+                    - generic [ref=f2e327]:
+                      - radio "Từ trang 4 trở đi" [checked] [active] [ref=f2e328]
+                      - text: Từ trang 4 trở đi
+                  - paragraph [ref=f2e332]: Quan hệ đổi từ trang này, ví dụ bạn bè thành người yêu. Các trang trước giữ cặp cũ.
+                  - generic [ref=f2e329]:
+                    - button "Huỷ" [ref=f2e330] [cursor=pointer]
+                    - button "Khoá · dịch lại 1 trang" [ref=f2e333] [cursor=pointer]
+        - option "2 Siora → Bill tôi – anh Theo sổ Xin lỗi... tôi là kẻ mù mắt 'Bế Nhãn' nên lỡ vấp ngã すいません...っ目の見えない「閉じ眼」なものでつい転んでじゃって" [ref=f2e220]:
+          - generic [ref=f2e221]: "2"
+          - generic [ref=f2e222]:
+            - generic [ref=f2e223]:
+              - generic [ref=f2e224]: Siora → Bill
+              - generic [ref=f2e225]: tôi – anh
+              - generic [ref=f2e226]: Theo sổ
+            - paragraph [ref=f2e227]: Xin lỗi... tôi là kẻ mù mắt 'Bế Nhãn' nên lỡ vấp ngã
+            - paragraph [ref=f2e228]: すいません...っ目の見えない「閉じ眼」なものでつい転んでじゃって
+        - option "3 Bill → Siora tao – mày Theo sổ Bế Nhãn mà tìm mafia có việc gì hả mày!! 閉じ眼がマフィアに何の用だコラァ!!" [ref=f2e229]:
+          - generic [ref=f2e230]: "3"
+          - generic [ref=f2e231]:
+            - generic [ref=f2e232]:
+              - generic [ref=f2e233]: Bill → Siora
+              - generic [ref=f2e234]: tao – mày
+              - generic [ref=f2e235]: Theo sổ
+            - paragraph [ref=f2e236]: Bế Nhãn mà tìm mafia có việc gì hả mày!!
+            - paragraph [ref=f2e237]: 閉じ眼がマフィアに何の用だコラァ!!
+        - option "4 Chưa rõ người nói ? Ơ, ừm... え、ええと..." [ref=f2e238]:
+          - generic [ref=f2e239]: "4"
+          - generic [ref=f2e240]:
+            - generic [ref=f2e241]:
+              - generic [ref=f2e242]: Chưa rõ người nói
+              - generic "App chưa chắc ai nói câu này" [ref=f2e243]: "?"
+            - paragraph [ref=f2e244]: Ơ, ừm...
+            - paragraph [ref=f2e245]: え、ええと...
+        - option "5 Siora → Bill tôi – anh Theo sổ Tôi là Siora, một tay súng lang bạt 流しのガンマンをしているシオラと申します" [ref=f2e246]:
+          - generic [ref=f2e247]: "5"
+          - generic [ref=f2e248]:
+            - generic [ref=f2e249]:
+              - generic [ref=f2e250]: Siora → Bill
+              - generic [ref=f2e251]: tôi – anh
+              - generic [ref=f2e252]: Theo sổ
+            - paragraph [ref=f2e253]: Tôi là Siora, một tay súng lang bạt
+            - paragraph [ref=f2e254]: 流しのガンマンをしているシオラと申します
+        - option "6 Siora → Bill tôi – anh Theo sổ Không biết anh có thể thuê tôi làm vệ sĩ không... 用心棒として雇っていただけないかと..." [ref=f2e255]:
+          - generic [ref=f2e256]: "6"
+          - generic [ref=f2e257]:
+            - generic [ref=f2e258]:
+              - generic [ref=f2e259]: Siora → Bill
+              - generic [ref=f2e260]: tôi – anh
+              - generic [ref=f2e261]: Theo sổ
+            - paragraph [ref=f2e262]: Không biết anh có thể thuê tôi làm vệ sĩ không...
+            - paragraph [ref=f2e263]: 用心棒として雇っていただけないかと...
+        - option "7 Siora → Bill tôi – anh Theo sổ Vì tôi nghe danh nhà Tortillano cai quản cả vùng này ここら一帯を仕切るトルティヤー一家の名が聞こえたので" [ref=f2e264]:
+          - generic [ref=f2e265]: "7"
+          - generic [ref=f2e266]:
+            - generic [ref=f2e267]:
+              - generic [ref=f2e268]: Siora → Bill
+              - generic [ref=f2e269]: tôi – anh
+              - generic [ref=f2e270]: Theo sổ
+            - paragraph [ref=f2e271]: Vì tôi nghe danh nhà Tortillano cai quản cả vùng này
+            - paragraph [ref=f2e272]: ここら一帯を仕切るトルティヤー一家の名が聞こえたので
+        - option "8 Chưa rõ người nói ? Một kẻ mù Bế Nhãn... 目の見えない閉じ眼が..." [ref=f2e273]:
+          - generic [ref=f2e274]: "8"
+          - generic [ref=f2e275]:
+            - generic [ref=f2e276]:
+              - generic [ref=f2e277]: Chưa rõ người nói
+              - generic "App chưa chắc ai nói câu này" [ref=f2e278]: "?"
+            - paragraph [ref=f2e279]: Một kẻ mù Bế Nhãn...
+            - paragraph [ref=f2e280]: 目の見えない閉じ眼が...
+        - option "9 Chưa rõ người nói ? Mà cũng là tay súng...? ガンマンだって...?" [ref=f2e281]:
+          - generic [ref=f2e282]: "9"
+          - generic [ref=f2e283]:
+            - generic [ref=f2e284]:
+              - generic [ref=f2e285]: Chưa rõ người nói
+              - generic "App chưa chắc ai nói câu này" [ref=f2e286]: "?"
+            - paragraph [ref=f2e287]: Mà cũng là tay súng...?
+            - paragraph [ref=f2e288]: ガンマンだって...?
+        - option "10 Chưa rõ người nói ? Ờ... おう..." [ref=f2e289]:
+          - generic [ref=f2e290]: "10"
+          - generic [ref=f2e291]:
+            - generic [ref=f2e292]:
+              - generic [ref=f2e293]: Chưa rõ người nói
+              - generic "App chưa chắc ai nói câu này" [ref=f2e294]: "?"
+            - paragraph [ref=f2e295]: Ờ...
+            - paragraph [ref=f2e296]: おう...
+      - paragraph [ref=f2e305]: Đã nạp trước thứ tự đọc và người nói cho trang OM-tojime_no_siora-005.

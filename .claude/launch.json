@@ -4,8 +4,83 @@
     {
       "name": "server",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "server"],
+      "runtimeArgs": [
+        "run",
+        "server"
+      ],
       "port": 8787
+    },
+    {
+      "name": "server-8788",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set PORT=8788&& npx tsx apps/server/src/main.ts"
+      ],
+      "port": 8788
+    },
+    {
+      "name": "share",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "share"
+      ],
+      "port": 8790
+    },
+    {
+      "name": "team-webapp",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-repo\\webapp&& set PORT=8795&& npm start"
+      ],
+      "port": 8795
+    },
+    {
+      "name": "team-gateway",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-repo&& set PYTHONIOENCODING=utf-8&& python -m src.localai --no-external"
+      ],
+      "port": 8001
+    },
+    {
+      "name": "team-streamlit",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-repo&& set PYTHONIOENCODING=utf-8&& python -m streamlit run src/app.py --server.headless true --server.port 8501"
+      ],
+      "port": 8501
+    },
+    {
+      "name": "team-streamlit-main",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-main&& set PYTHONIOENCODING=utf-8&& python -m streamlit run src/app.py --server.headless true --server.port 8502"
+      ],
+      "port": 8502
+    },
+    {
+      "name": "team-final",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-main&& set PYTHONIOENCODING=utf-8&& .venv\\Scripts\\python.exe -m src.web --no-browser"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "team-final-8010",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "cd .private\\team-main&& set PYTHONIOENCODING=utf-8&& set OPENBLAS_NUM_THREADS=1&& .venv\\Scripts\\python.exe -m src.web --no-browser --port 8010"
+      ],
+      "port": 8010
     }
   ]
 }

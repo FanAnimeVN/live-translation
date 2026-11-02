@@ -1,0 +1,82 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e39]:
+        - heading "OpenMantra" [level=2] [ref=e40]
+        - button "Tojime no siora 46 trang" [ref=e41] [cursor=pointer]:
+          - generic [ref=e44]: Tojime no siora
+          - generic "46 trang" [ref=e45]: "46"
+        - button "Balloon dream 38 trang" [ref=e46] [cursor=pointer]:
+          - generic [ref=e49]: Balloon dream
+          - generic "38 trang" [ref=e50]: "38"
+        - button "Tencho isoro 40 trang" [ref=e51] [cursor=pointer]:
+          - generic [ref=e54]: Tencho isoro
+          - generic "40 trang" [ref=e55]: "40"
+        - button "Boureisougi 36 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: Boureisougi
+          - generic "36 trang" [ref=e60]: "36"
+        - button "Rasetugari 54 trang" [ref=e61] [cursor=pointer]:
+          - generic [ref=e64]: Rasetugari
+          - generic "54 trang" [ref=e65]: "54"
+      - generic [ref=e66]:
+        - heading "Manga109" [level=2] [ref=e67]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e68] [cursor=pointer]:
+          - generic [ref=e71]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e72]: "40"
+        - button "Hamlet 40 trang" [ref=e73] [cursor=pointer]:
+          - generic [ref=e76]: Hamlet
+          - generic "40 trang" [ref=e77]: "40"
+        - button "PrismHeart 40 trang" [ref=e78] [cursor=pointer]:
+          - generic [ref=e81]: PrismHeart
+          - generic "40 trang" [ref=e82]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e83] [cursor=pointer]:
+          - generic [ref=e86]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e87]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e88] [cursor=pointer]:
+          - generic [ref=e91]: YumeNoKayoiji
+          - generic "40 trang" [ref=e92]: "40"
+      - generic [ref=e93]:
+        - heading "Tải lên" [level=2] [ref=e94]
+        - generic [ref=e95]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=e96] [cursor=pointer]:
+            - generic [ref=e99]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=e100]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=e101] [cursor=pointer]
+    - generic [ref=e7]:
+      - button "Tải trang lên" [ref=e10] [cursor=pointer]
+      - generic [ref=e105]:
+        - generic [ref=e106]: Đã dịch 2 trang · 0 s
+        - button "Dịch cả bộ ≈ 38 lượt gọi · ~$0.01" [ref=e107] [cursor=pointer]:
+          - text: Dịch cả bộ
+          - generic [ref=e108]: ≈ 38 lượt gọi · ~$0.01
+      - generic [ref=e11]:
+        - generic [ref=e13]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [ref=e26] [cursor=pointer]
+      - button "Trang sau" [active] [ref=e29] [cursor=pointer]
+      - generic [ref=e32]:
+        - heading "UchiNoNyan'sDiary" [level=1] [ref=e109]
+        - generic [ref=e110]: Trang 2 / 40 · Hiện tại
+      - generic [ref=e34]:
+        - button "Hiện chữ Nhật" [ref=e111] [cursor=pointer]
+        - generic "Đã dịch 2 trang · 0 s" [ref=e113]: Mất 0 s
+        - generic [ref=e114]:
+          - button "Dịch lại trang…" [ref=e115] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=e116] [cursor=pointer]
+        - switch "Khám phá" [ref=e35] [cursor=pointer]
+    - alert
+    - main [ref=e37]:
+      - generic [ref=e119]:
+        - img "Trang 2 vẽ lại bằng tiếng Việt" [ref=e169] [cursor=pointer]
+        - group "Thu phóng" [ref=e123]:
+          - button "Thu nhỏ" [disabled] [ref=e124]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e125] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e126] [cursor=pointer]: +
+        - alert
+        - status
+      - slider "Trang" [ref=e128] [cursor=pointer]

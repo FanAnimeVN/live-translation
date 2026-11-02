@@ -1,0 +1,30 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e7]:
+      - button "Tải trang lên" [ref=e10] [cursor=pointer]
+      - generic [ref=e11]:
+        - generic [ref=e13]: Đang tải
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [disabled] [ref=e26]
+      - button "Trang sau" [disabled] [ref=e29]
+      - heading "Chưa chọn bộ truyện" [level=1] [ref=e33]
+      - generic [ref=e34]:
+        - group "Chế độ xem" [ref=e35]:
+          - button "Đọc" [pressed] [ref=e36] [cursor=pointer]
+          - button "So sánh" [ref=e37] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e38] [cursor=pointer]
+          - button "Số liệu" [ref=e39] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [ref=e40] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e43] [cursor=pointer]': "?"
+      - button "Hiện bảng lời thoại" [pressed] [ref=e44] [cursor=pointer]
+    - alert
+    - main [ref=e47]:
+      - paragraph [ref=e48]: Chọn một bộ truyện ở thanh bên.
+  - complementary "Lời thoại" [ref=e49]:
+    - heading "Lời thoại" [level=2] [ref=e51]
+    - paragraph [ref=e53]: Chưa có trang nào được mở.

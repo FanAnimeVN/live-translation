@@ -7,6 +7,7 @@ import {
   setEntityStatus,
   type CastAnswer,
   type CastQuestion,
+  type ContextMode,
   type EntryStatus,
   type PatchData,
   type ReadingPosition,
@@ -197,8 +198,9 @@ app.post("/api/memory/reset", async (c) => {
 });
 
 app.post("/api/translate", async (c) => {
-  const body = await c.req.json<{ pageId: string; model?: string; ns?: string; crops?: "small" | "all" | "none"; inpaint?: boolean; reading?: ReadingMode }>();
+  const body = await c.req.json<{ pageId: string; model?: string; ns?: string; crops?: "small" | "all" | "none"; inpaint?: boolean; reading?: ReadingMode; contextMode?: ContextMode }>();
   const model = body.model || DEFAULT_MODEL;
+  const contextMode = body.contextMode ?? "flat";
   const ns = nsFor(c, body.ns);
   const invite = currentInvite(c);
   const page = await findPage(body.pageId, invite?.code, SHARE);
@@ -251,12 +253,14 @@ app.post("/api/translate", async (c) => {
         const memory = await loadMemory(ns, page.seriesId, page.title);
         const result = await translatePage(
           { id: page.id, title: page.title, seriesId: page.seriesId, position: page.position, bytes: await pageBytes(page) },
-          { model, memory, emit: (e) => void write(e), signal: abort.signal, crops: body.crops, onDetected, reading: body.reading },
+          { model, memory, emit: (e) => void write(e), signal: abort.signal, crops: body.crops, onDetected, reading: body.reading, contextMode },
         );
-        const merged = mergePage(memory, page.id, page.position, result.notes, Object.values(result.translations));
-        await saveMemory(ns, merged.memory);
         await saveResult(ns, result);
         if (invite) await countPage(invite);
+        // "off" is the page alone: it neither reads nor writes a memory.
+        if (contextMode === "off") return;
+        const merged = mergePage(memory, page.id, page.position, result.notes, Object.values(result.translations), result.scene);
+        await saveMemory(ns, merged.memory);
         if ((merged.memory.pending?.length ?? 0) >= UPDATE_EVERY_LINES) void backgroundUpdate(ns, page.seriesId, page.title, false, model);
       });
       // Keep the stream open until the patches are out (they usually finish first).

@@ -9,6 +9,7 @@ import {
   parseNotesObject,
   emptyMemory,
   fixHonorificStacking,
+  pauseAfterPhrase,
   JsonObjectStream,
   layoutText,
   memoryContext,
@@ -34,6 +35,38 @@ describe("JsonObjectStream", () => {
     s.push('{"id":"r1","vi":"a"}\n{"id":"r2","vi":"cắt giữa');
     expect(got).toHaveLength(1);
     expect(s.pending).toContain('"r2"');
+  });
+});
+
+describe("pause after the first phrase", () => {
+  it("moves a pause that opens the line after its first phrase", () => {
+    const cases: [string, string][] = [
+      ["...Được thôi!", "Được thôi...!"], // ・・・いいわ！
+      ["...Yuki?", "Yuki...?"],
+      ["...Rõ.", "Rõ..."], // a full stop becomes the pause
+      ["...Nhưng mà", "Nhưng mà..."],
+      ["……Chịu rồi", "Chịu rồi……"],
+      ["・・・Ý cậu\nlà sao?\nNghe đáng sợ ghê", "Ý cậu\nlà sao...?\nNghe đáng sợ ghê"],
+      ["・・・Được rồi\nVậy về đi", "Được rồi...\nVậy về đi"], // a capital on the next line: a new sentence
+      ["…Tớ cũng đoán\nlà thế rồi", "Tớ cũng đoán\nlà thế rồi…"],
+      ["...Ừ thì, chắc là may thật.", "Ừ thì... chắc là may thật."],
+      ["...Không có gì đâu!!", "Không có gì đâu...!!"],
+      ["... Gì thế ", "Gì thế... "],
+      ["...Còn 1.5 giây!", "Còn 1.5 giây...!"],
+    ];
+    for (const [vi, want] of cases) expect(pauseAfterPhrase(vi)).toBe(want);
+  });
+
+  it("leaves silence, !?, a new line, a lowercase carry-on, a second pause and a drawn-out sound", () => {
+    for (const vi of ["...", "...!? Trượt rồi!!", "......\nĐúng là kẻ lạnh nhạt mà", "...mà", "...tôi cảm thấy có thể làm được rồi...",
+      "...Tớ... xin lỗi", "...Đúng thế thật——", "Được thôi...!", "“...Được”", ""])
+      expect(pauseAfterPhrase(vi)).toBe(vi);
+  });
+
+  it("is applied when parsing model output", () => {
+    const t = parseRegionObject({ id: "r1", ja: "・・・いいわ！", vi: "...Được thôi!", role: "dialogue" }, new Set(["r1"]), 0);
+    expect(t?.vi).toBe("Được thôi...!");
+    expect(t?.fixes).toEqual(["pause-after-phrase"]);
   });
 });
 

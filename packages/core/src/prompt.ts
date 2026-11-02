@@ -95,6 +95,21 @@ export function buildRecallParts(input: RecallPromptInput): PromptPart[] {
   ];
 }
 
+/** Added to the page prompt when the team's context management is on: the pair each line uses, and how sure the model is. */
+export const ADDRESS_ADDENDUM = `
+
+ADDRESS PAIR (required for this page): on every dialogue line that uses a personal pronoun or address term, add "self_vi" (how the speaker refers to themself in your Vietnamese), "address_vi" (how they call the listener) and "conf" (0 to 1: how sure you are of this pair from what the memory and this page show). Omit the fields on a line that uses neither. Follow the TIME FRAME given with the story memory.
+{"id":"r4","ja":"…","role":"dialogue","speaker":"Hina","to":"Sota","vi":"Cậu đợi tớ với!","style":[],"self_vi":"tớ","address_vi":"cậu","conf":0.8}`;
+
+/** Bounded revision of the lines whose pair the address resolver changed (text only). */
+export const ADDRESS_SYSTEM = `You revise a few lines of a Japanese→Vietnamese manga translation so that each uses the address pair it is given.
+For each line, change only the pronouns and address terms in the Vietnamese to the given pair, or drop them where natural Vietnamese allows. Keep everything else exactly: meaning, names, honorifics in romaji, delivery (stutters, ~, …, !?).
+OUTPUT: JSON Lines only, one line per id: {"id":"r7","vi":"…"}`;
+
+export function buildAddressParts(lines: Array<{ id: string; ja: string; vi: string; self?: string; address?: string }>): PromptPart[] {
+  return [{ type: "text", text: `${lines.map((l) => `${l.id} self="${l.self ?? "?"}" listener="${l.address ?? "?"}" | ${l.ja} => ${l.vi}`).join("\n")}\n\nRevise these lines. JSON Lines only.` }];
+}
+
 /** `cache` marks the end of the stable prefix (provider prompt caching). */
 export type PromptPart = { type: "text"; text: string; cache?: boolean } | { type: "image"; dataUrl: string };
 

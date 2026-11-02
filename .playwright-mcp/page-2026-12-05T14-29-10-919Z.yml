@@ -1,0 +1,118 @@
+- generic [ref=e3]:
+  - navigation "Bộ truyện" [ref=e4]:
+    - generic [ref=e5]: Manga Ja → Vi
+    - generic [ref=e6]:
+      - generic [ref=e54]:
+        - heading "OpenMantra" [level=2] [ref=e55]
+        - button "Tojime no siora 46 trang" [ref=e56] [cursor=pointer]:
+          - generic [ref=e59]: Tojime no siora
+          - generic "46 trang" [ref=e60]: "46"
+        - button "Balloon dream 38 trang" [ref=e61] [cursor=pointer]:
+          - generic [ref=e64]: Balloon dream
+          - generic "38 trang" [ref=e65]: "38"
+        - button "Tencho isoro 40 trang" [ref=e66] [cursor=pointer]:
+          - generic [ref=e69]: Tencho isoro
+          - generic "40 trang" [ref=e70]: "40"
+        - button "Boureisougi 36 trang" [ref=e71] [cursor=pointer]:
+          - generic [ref=e74]: Boureisougi
+          - generic "36 trang" [ref=e75]: "36"
+        - button "Rasetugari 54 trang" [ref=e76] [cursor=pointer]:
+          - generic [ref=e79]: Rasetugari
+          - generic "54 trang" [ref=e80]: "54"
+      - generic [ref=e81]:
+        - heading "Manga109" [level=2] [ref=e82]
+        - button "BurariTessenTorimonocho 40 trang" [ref=e83] [cursor=pointer]:
+          - generic [ref=e86]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=e87]: "40"
+        - button "Hamlet 40 trang" [ref=e88] [cursor=pointer]:
+          - generic [ref=e91]: Hamlet
+          - generic "40 trang" [ref=e92]: "40"
+        - button "PrismHeart 40 trang" [ref=e93] [cursor=pointer]:
+          - generic [ref=e96]: PrismHeart
+          - generic "40 trang" [ref=e97]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=e98] [cursor=pointer]:
+          - generic [ref=e101]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=e102]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=e103] [cursor=pointer]:
+          - generic [ref=e106]: YumeNoKayoiji
+          - generic "40 trang" [ref=e107]: "40"
+      - generic [ref=e1310]:
+        - heading "Tải lên" [level=2] [ref=e1311]
+        - generic [ref=e1312]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=e1391] [cursor=pointer]:
+            - generic [ref=e1316]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=e1392]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [disabled] [ref=e1319]
+    - generic [ref=e7]:
+      - generic [ref=e8]: Tải xong 15 trang · 1:25
+      - generic [ref=e9]:
+        - generic [aria-hidden] [ref=e1393]: Tải xong 15 trang · 1:25
+        - button "Tải trang lên" [disabled] [ref=e1394]
+      - generic [ref=e1324]:
+        - generic [aria-hidden] [ref=e1409]: Đang dịch 0 / 15 · 1 s
+        - button "Dừng dịch" [ref=e1410] [cursor=pointer]: Dừng
+        - button "Đang dịch…" [disabled] [active] [ref=e1411]
+      - generic [ref=e11]:
+        - generic [ref=e13]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=e16] [cursor=pointer]
+  - generic [ref=e20]:
+    - banner [ref=e21]:
+      - button "Đóng thanh bên" [expanded] [ref=e22] [cursor=pointer]
+      - button "Trang trước" [disabled] [ref=e26]
+      - button "Trang sau" [ref=e29] [cursor=pointer]
+      - generic [ref=e32]:
+        - heading "Uchi no Nyan – demo live" [level=1] [ref=e1327]
+        - generic [ref=e1328]: Trang 1 / 15
+      - generic [ref=e34]:
+        - group "Chế độ xem" [ref=e35]:
+          - button "Đọc" [pressed] [ref=e36] [cursor=pointer]
+          - button "So sánh" [ref=e37] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=e38] [cursor=pointer]
+          - button "Số liệu" [ref=e39] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [ref=e40] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=e43] [cursor=pointer]': "?"
+        - generic [ref=e1329]: Đang dịch 0 / 15
+        - button "Đang dịch 0 / 15 · 1 s" [disabled] [ref=e1412]
+        - button "Dừng" [ref=e1413] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=e44] [cursor=pointer]
+    - alert
+    - main [ref=e47]:
+      - generic [ref=e1335]:
+        - 'group "Trang 1: 6 bóng thoại" [ref=e1338]':
+          - generic [ref=e1339] [cursor=pointer]: "1"
+          - generic [ref=e1342] [cursor=pointer]: "2"
+          - generic [ref=e1345] [cursor=pointer]: "6"
+          - generic [ref=e1348] [cursor=pointer]: "3"
+          - generic [ref=e1351] [cursor=pointer]: "4"
+          - generic [ref=e1354] [cursor=pointer]: "5"
+        - group "Thu phóng" [ref=e1357]:
+          - button "Thu nhỏ" [disabled] [ref=e1358]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=e1359] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=e1360] [cursor=pointer]: +
+      - slider "Trang" [ref=e1362] [cursor=pointer]
+  - complementary "Lời thoại" [ref=e49]:
+    - generic [ref=e50]:
+      - heading "Lời thoại" [level=2] [ref=e51]
+      - text: 6 bóng
+    - generic [ref=e1364]:
+      - paragraph [ref=e1365]: "Trang này chưa dịch. Bấm Dịch trang: các trang trước cũng được dịch theo thứ tự để giữ ngữ cảnh."
+      - listbox "Lời thoại" [ref=e1366]:
+        - option "1 あたしはナナ!5さい!" [ref=e1367]:
+          - generic [ref=e1368]: "1"
+          - paragraph [ref=e1370]: あたしはナナ!5さい!
+        - option "2 トカゲ狩りのエキスパート!" [ref=e1371]:
+          - generic [ref=e1372]: "2"
+          - paragraph [ref=e1374]: トカゲ狩りのエキスパート!
+        - option "3 今日も大独!さっそくご主人さまにホーコクよ!" [ref=e1375]:
+          - generic [ref=e1376]: "3"
+          - paragraph [ref=e1378]: 今日も大独!さっそくご主人さまにホーコクよ!
+        - option "4 わ" [ref=e1379]:
+          - generic [ref=e1380]: "4"
+          - paragraph [ref=e1382]: わ
+        - option "5 今年大好きだ。だったら、このようになってしまった。" [ref=e1383]:
+          - generic [ref=e1384]: "5"
+          - paragraph [ref=e1386]: 今年大好きだ。だったら、このようになってしまった。
+        - option "6 ご主人さまトカゲはおキライなのかしら!?" [ref=e1387]:
+          - generic [ref=e1388]: "6"
+          - paragraph [ref=e1390]: ご主人さまトカゲはおキライなのかしら!?

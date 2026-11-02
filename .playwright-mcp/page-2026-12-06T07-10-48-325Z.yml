@@ -1,0 +1,19 @@
+- generic [ref=f1e3]:
+  - navigation "Bộ truyện" [ref=f1e4]:
+    - generic [ref=f1e5]: Manga Ja → Vi
+    - generic [ref=f1e7]:
+      - button "Tải trang lên" [ref=f1e10] [cursor=pointer]
+      - generic [ref=f1e11]:
+        - generic [ref=f1e13]: Đang tải
+        - 'button "Giải thích: trạng thái" [ref=f1e15] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=f1e16] [cursor=pointer]
+  - generic [ref=f1e20]:
+    - banner [ref=f1e21]:
+      - button "Đóng thanh bên" [expanded] [ref=f1e22] [cursor=pointer]
+      - button "Trang trước" [disabled] [ref=f1e26]
+      - button "Trang sau" [disabled] [ref=f1e29]
+      - heading "Chưa chọn bộ truyện" [level=1] [ref=f1e33]
+      - switch "Khám phá" [ref=f1e35] [cursor=pointer]
+    - alert
+    - main [ref=f1e37]:
+      - paragraph [ref=f1e38]: Chọn một bộ truyện ở thanh bên.

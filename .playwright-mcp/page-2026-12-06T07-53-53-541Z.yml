@@ -1,0 +1,159 @@
+- generic [ref=f3e3]:
+  - navigation "Bộ truyện" [ref=f3e4]:
+    - generic [ref=f3e5]: Manga Ja → Vi
+    - generic [ref=f3e6]:
+      - generic [ref=f3e7]:
+        - heading "OpenMantra" [level=2] [ref=f3e8]
+        - button "Tojime no siora 46 trang" [ref=f3e9] [cursor=pointer]:
+          - generic [ref=f3e12]: Tojime no siora
+          - generic "46 trang" [ref=f3e13]: "46"
+        - button "Balloon dream 38 trang" [ref=f3e14] [cursor=pointer]:
+          - generic [ref=f3e17]: Balloon dream
+          - generic "38 trang" [ref=f3e18]: "38"
+        - button "Tencho isoro 40 trang" [ref=f3e19] [cursor=pointer]:
+          - generic [ref=f3e22]: Tencho isoro
+          - generic "40 trang" [ref=f3e23]: "40"
+        - button "Boureisougi 36 trang" [ref=f3e24] [cursor=pointer]:
+          - generic [ref=f3e27]: Boureisougi
+          - generic "36 trang" [ref=f3e28]: "36"
+        - button "Rasetugari 54 trang" [ref=f3e29] [cursor=pointer]:
+          - generic [ref=f3e32]: Rasetugari
+          - generic "54 trang" [ref=f3e33]: "54"
+      - generic [ref=f3e34]:
+        - heading "Manga109" [level=2] [ref=f3e35]
+        - button "BurariTessenTorimonocho 40 trang" [ref=f3e36] [cursor=pointer]:
+          - generic [ref=f3e39]: BurariTessenTorimonocho
+          - generic "40 trang" [ref=f3e40]: "40"
+        - button "Hamlet 40 trang" [ref=f3e41] [cursor=pointer]:
+          - generic [ref=f3e44]: Hamlet
+          - generic "40 trang" [ref=f3e45]: "40"
+        - button "PrismHeart 40 trang" [ref=f3e46] [cursor=pointer]:
+          - generic [ref=f3e49]: PrismHeart
+          - generic "40 trang" [ref=f3e50]: "40"
+        - button "UchiNoNyan'sDiary 40 trang" [ref=f3e51] [cursor=pointer]:
+          - generic [ref=f3e54]: UchiNoNyan'sDiary
+          - generic "40 trang" [ref=f3e55]: "40"
+        - button "YumeNoKayoiji 40 trang" [ref=f3e56] [cursor=pointer]:
+          - generic [ref=f3e59]: YumeNoKayoiji
+          - generic "40 trang" [ref=f3e60]: "40"
+      - generic [ref=f3e61]:
+        - heading "Tải lên" [level=2] [ref=f3e62]
+        - generic [ref=f3e63]:
+          - button "Uchi no Nyan – demo live 15 trang" [ref=f3e64] [cursor=pointer]:
+            - generic [ref=f3e67]: Uchi no Nyan – demo live
+            - generic "15 trang" [ref=f3e68]: "15"
+          - button "Xoá bộ Uchi no Nyan – demo live" [ref=f3e69] [cursor=pointer]
+    - generic [ref=f3e73]:
+      - button "Tải trang lên" [ref=f3e76] [cursor=pointer]
+      - generic [ref=f3e122]:
+        - generic [ref=f3e203]: Đã dịch 1 trang · 0 s
+        - button "Dịch cả bộ ≈ 14 lượt gọi · ~$0.005" [ref=f3e204] [cursor=pointer]:
+          - text: Dịch cả bộ
+          - generic [ref=f3e205]: ≈ 14 lượt gọi · ~$0.005
+      - generic [ref=f3e77]:
+        - generic [ref=f3e79]: Remote API · có cache
+        - 'button "Giải thích: trạng thái" [ref=f3e81] [cursor=pointer]': "?"
+        - button "Mở cài đặt" [ref=f3e82] [cursor=pointer]
+  - generic [ref=f3e86]:
+    - banner [ref=f3e87]:
+      - button "Đóng thanh bên" [expanded] [ref=f3e88] [cursor=pointer]
+      - button "Trang trước" [disabled] [ref=f3e92]
+      - button "Trang sau" [ref=f3e95] [cursor=pointer]
+      - generic [ref=f3e98]:
+        - heading "Uchi no Nyan – demo live" [level=1] [ref=f3e125]
+        - generic [ref=f3e126]: Trang 1 / 15 · Hiện tại
+      - generic [ref=f3e100]:
+        - group "Chế độ xem" [ref=f3e101]:
+          - button "Đọc" [pressed] [ref=f3e102] [cursor=pointer]
+          - button "So sánh" [ref=f3e103] [cursor=pointer]
+          - button "Ngữ cảnh" [ref=f3e104] [cursor=pointer]
+          - button "Số liệu" [ref=f3e105] [cursor=pointer]
+        - switch "Sổ xưng hô" [checked] [disabled] [ref=f3e106] [cursor=pointer]
+        - 'button "Giải thích: sổ xưng hô" [ref=f3e109] [cursor=pointer]': "?"
+        - button "Hiện chữ Nhật" [ref=f3e206] [cursor=pointer]
+        - generic [ref=f3e127]: Đã dịch xong · 0 s
+        - generic "Đã dịch 1 trang · 0 s" [ref=f3e207]: Mất 0 s
+        - generic [ref=f3e208]:
+          - button "Dịch lại trang…" [ref=f3e209] [cursor=pointer]
+          - button "Thêm tuỳ chọn dịch" [ref=f3e210] [cursor=pointer]
+        - switch "Khám phá" [checked] [ref=f3e110] [cursor=pointer]
+      - button "Hiện bảng lời thoại" [pressed] [ref=f3e112] [cursor=pointer]
+    - alert
+    - main [ref=f3e115]:
+      - generic [ref=f3e213]:
+        - img "Trang 1 vẽ lại bằng tiếng Việt" [ref=f3e216] [cursor=pointer]
+        - group "Thu phóng" [ref=f3e217]:
+          - button "Thu nhỏ" [disabled] [ref=f3e218]: −
+          - button "Đang phóng 100%, bấm để vừa khung" [ref=f3e219] [cursor=pointer]: 100%
+          - button "Phóng to" [ref=f3e220] [cursor=pointer]: +
+        - alert
+        - status
+      - slider "Trang" [ref=f3e160] [cursor=pointer]
+  - complementary "Lời thoại" [ref=f3e117]:
+    - generic [ref=f3e118]:
+      - heading "Lời thoại" [level=2] [ref=f3e119]
+      - text: 6 bóng · 2 có cặp · 0 cần xem lại
+    - generic [ref=f3e176]:
+      - listbox "Lời thoại" [ref=f3e178]:
+        - option "1 (cat, calico, on page) → chưa rõ người nghe ? Tớ là Nana! 5 tuổi! あたしはナナ!5さい! Ai nói? Ai nói, nói với ai" [selected] [ref=f3e261]:
+          - generic [ref=f3e180]: "1"
+          - generic [ref=f3e181]:
+            - generic [ref=f3e222]:
+              - generic [ref=f3e223]: (cat, calico, on page) → chưa rõ người nghe
+              - generic "App chưa chắc ai nói câu này" [ref=f3e224]: "?"
+            - paragraph [ref=f3e225]: Tớ là Nana! 5 tuổi!
+            - paragraph [ref=f3e226]: あたしはナナ!5さい!
+            - generic [ref=f3e259]:
+              - button "Ai nói?" [ref=f3e260] [cursor=pointer]
+              - dialog "Ai nói, nói với ai" [ref=f3e262]:
+                - generic [ref=f3e263]:
+                  - paragraph [ref=f3e264]: App chưa chắc ai nói câu này.
+                  - generic [ref=f3e265]:
+                    - text: Người nói
+                    - combobox "Người nói" [active] [ref=f3e266]: (cat, calico, on page)
+                  - generic [ref=f3e267]:
+                    - text: Nói với
+                    - combobox "Nói với" [ref=f3e268]
+                  - paragraph [ref=f3e269]: Tên mới thành một nhân vật mới. Các trang trước giữ nguyên.
+                  - generic [ref=f3e270]:
+                    - button "Huỷ" [ref=f3e271] [cursor=pointer]
+                    - button "Xác nhận · dịch lại 1 trang" [ref=f3e272] [cursor=pointer]
+        - option "2 Dẫn chuyện Chuyên gia săn thằn lằn! トカゲ狩りのエキスパート!" [ref=f3e227]:
+          - generic [ref=f3e184]: "2"
+          - generic [ref=f3e185]:
+            - generic [ref=f3e228]: Dẫn chuyện
+            - paragraph [ref=f3e230]: Chuyên gia săn thằn lằn!
+            - paragraph [ref=f3e231]: トカゲ狩りのエキスパート!
+        - option "3 (cat, calico, on page) → (boy, glasses, short dark hair) tớ – cậu Suy luận Hôm nay cũng đại thắng! Báo cáo với chủ nhân ngay thôi! 今日も大独!さっそくご主人さまにホーコクよ!" [ref=f3e232]:
+          - generic [ref=f3e188]: "3"
+          - generic [ref=f3e189]:
+            - generic [ref=f3e233]:
+              - generic [ref=f3e234]: (cat, calico, on page) → (boy, glasses, short dark hair)
+              - generic [ref=f3e235]: tớ – cậu
+              - generic [ref=f3e236]: Suy luận
+            - paragraph [ref=f3e237]: Hôm nay cũng đại thắng! Báo cáo với chủ nhân ngay thôi!
+            - paragraph [ref=f3e238]: 今日も大独!さっそくご主人さまにホーコクよ!
+        - option "4 (boy, glasses, short dark hair) → chưa rõ người nghe ? Ơ. わ" [ref=f3e239]:
+          - generic [ref=f3e192]: "4"
+          - generic [ref=f3e193]:
+            - generic [ref=f3e240]:
+              - generic [ref=f3e241]: (boy, glasses, short dark hair) → chưa rõ người nghe
+              - generic "App chưa chắc ai nói câu này" [ref=f3e242]: "?"
+            - paragraph [ref=f3e243]: Ơ.
+            - paragraph [ref=f3e244]: わ
+        - option "5 Dẫn chuyện Năm nay rất thích. Thế là thành ra thế này. 今年大好きだ。だったら、このようになってしまった。" [ref=f3e245]:
+          - generic [ref=f3e196]: "5"
+          - generic [ref=f3e197]:
+            - generic [ref=f3e246]: Dẫn chuyện
+            - paragraph [ref=f3e248]: Năm nay rất thích. Thế là thành ra thế này.
+            - paragraph [ref=f3e249]: 今年大好きだ。だったら、このようになってしまった。
+        - option "6 (cat, calico, on page) → (boy, glasses, short dark hair) tớ – cậu Theo sổ Chủ nhân ghét thằn lằn sao!? ご主人さまトカゲはおキライなのかしら!?" [ref=f3e250]:
+          - generic [ref=f3e200]: "6"
+          - generic [ref=f3e201]:
+            - generic [ref=f3e251]:
+              - generic [ref=f3e252]: (cat, calico, on page) → (boy, glasses, short dark hair)
+              - generic [ref=f3e253]: tớ – cậu
+              - generic [ref=f3e254]: Theo sổ
+            - paragraph [ref=f3e255]: Chủ nhân ghét thằn lằn sao!?
+            - paragraph [ref=f3e256]: ご主人さまトカゲはおキライなのかしら!?
+      - paragraph [ref=f3e257]: Đã nạp trước thứ tự đọc và người nói cho trang p002.

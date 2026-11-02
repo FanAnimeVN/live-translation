@@ -23,7 +23,8 @@ Priority: correct meaning -> lettering integrated into the art -> continuous rea
   A retained sibling vocative already carries its title: "nee-chan", never "chị nee-chan"/"chị gái nee-chan";
   "onii-chan", never "anh onii-chan"/"anh trai onii-chan". Do not strip legitimate Vietnamese pronouns elsewhere.
 - Preserve delivery: stutters, elongation, ellipses, !?, spaced/spelled words, CAPS. Do not delete source
-  punctuation or quotes to hide OCR errors.
+  punctuation or quotes to hide OCR errors. A pause that opens a Japanese line goes after the first phrase in
+  Vietnamese (・・・いいわ！ -> "Được thôi...!", not "...Được thôi!"); a lowercase carry-on from the previous balloon keeps it in front.
 - Never silently drop text (small text, signs, narration may matter). Erase art only where text separation is
   safe; otherwise keep the original art and offer a reversible annotation. "View original" restores the exact source.
 - Model files are pinned (revision + SHA-256); inference never downloads executable code.
