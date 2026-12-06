@@ -884,10 +884,60 @@ const RANK: Record<EntryStatus, number> = { locked: 0, confirmed: 1, auto: 2, re
 
 /**
  * Stable part of the prompt (series profile, cast cards, directed address matrix,
- * glossary). Changes rarely, so it sits in the cached prefix. Only what is known at
- * or before `pos` is included; metadata characters appear once they have been seen.
+ * glossary). Only what is known at or before `pos` is included; metadata characters
+ * appear once they have been seen. One block, as the recall pass and older tools use it;
+ * the page request uses `memoryContextSplit` so the cached prefix stays byte-identical.
  */
 export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens = MEMORY_BUDGET.stable, frame?: string): string {
+  const sel = selectStable(mem, pos, maxTokens, frame);
+  const parts = [...sel.head, ...sections(sel.taken.map((t) => ({ section: t.section, line: t.line })))];
+  if (sel.dropped) parts.push(`(${sel.dropped} older entries not shown: not active on recent pages.)`);
+  return parts.join("\n\n") || "(empty — no series knowledge yet)";
+}
+
+/**
+ * The same selection as `stableContext`, in two blocks:
+ *  - `pinned`: the series profile, reader notes and the entries the reader locked or confirmed,
+ *    in a fixed order and without counters. It changes only when the reader changes something,
+ *    so it can sit in the provider's cached prefix and be read at a tenth of the price.
+ *  - `working`: model-proposed entries ranked by what is active around this page. It changes
+ *    from page to page (new names, counts, activity), so it goes after the cache breakpoint:
+ *    marking it cached would pay the write premium (1.25× on Claude) on every page and never read it.
+ * Together they stay within `maxTokens`, exactly like `stableContext`.
+ */
+export function memoryContextSplit(mem: SeriesMemory, pos: ReadingPosition, maxTokens = MEMORY_BUDGET.stable, frame?: string): { pinned: string; working: string } {
+  const sel = selectStable(mem, pos, maxTokens, frame);
+  const pinned = sel.taken
+    .filter((t) => t.pinned)
+    .map((t) => ({ section: t.section, line: t.pinnedLine }))
+    .sort((a, b) => a.section.localeCompare(b.section) || a.line.localeCompare(b.line));
+  const working = sel.taken.filter((t) => !t.pinned).map((t) => ({ section: t.section, line: t.line }));
+  const w = sections(working);
+  if (sel.dropped) w.push(`(${sel.dropped} older entries not shown: not active on recent pages.)`);
+  return {
+    pinned: [...sel.head, ...sections(pinned)].join("\n\n") || "(empty — nothing set by the reader yet)",
+    working: w.join("\n\n") || "(empty)",
+  };
+}
+
+type StableSection = "cast" | "address" | "terms";
+const SECTION_HEAD: Record<StableSection, string> = {
+  cast: "Cast (reuse the Vietnamese names exactly; locked/confirmed = set by the reader):",
+  address:
+    "Directed address (speaker → listener; apply only when both are known for a bubble; never reverse automatically; locked/confirmed = the reader's choice, always follow it; tentative or ambiguous = a hint, what the page shows wins):",
+  terms: "Terms:",
+};
+
+function sections(lines: Array<{ section: StableSection; line: string }>): string[] {
+  const out: string[] = [];
+  for (const s of ["cast", "address", "terms"] as const) {
+    const ls = lines.filter((l) => l.section === s).map((l) => l.line);
+    if (ls.length) out.push(`${SECTION_HEAD[s]}\n${ls.join("\n")}`);
+  }
+  return out;
+}
+
+function selectStable(mem: SeriesMemory, pos: ReadingPosition, maxTokens: number, frame?: string) {
   const head: string[] = [];
   const p = mem.profile;
   if (p) {
@@ -925,9 +975,9 @@ export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens
   // Confidence the model can act on: a rule seen on one page or contradicted on another is only a hint.
   const confidence = (a: MemoryAddress) =>
     a.status !== "auto" ? "" : a.conflicts ? `, ambiguous: contradicted ${a.conflicts}×` : (a.count ?? 1) < 2 ? ", tentative" : "";
-  const addrLine = (a: MemoryAddress) =>
+  const addrLine = (a: MemoryAddress, counted = true) =>
     `- ${a.from} → ${a.to}: ${a.call ? `calls "${a.call}"; ` : ""}self "${a.selfVi ?? "?"}", addresses as "${a.addressVi ?? "?"}"` +
-    ` {${a.status}${a.count && a.count > 1 ? `, seen ${a.count}×` : ""}${confidence(a)}${names.has(a.from) && names.has(a.to) ? "" : ", partial"}}`;
+    ` {${a.status}${counted && a.count && a.count > 1 ? `, seen ${a.count}×` : ""}${confidence(a)}${names.has(a.from) && names.has(a.to) ? "" : ", partial"}}`;
   const inFrame = (f?: string) => frame === undefined || (f ?? "present") === frame;
   const matrix = mem.address.filter((a) => a.status !== "rejected" && atOrBefore(a.knownFrom, pos) && inFrame(a.frame));
   const recentJa = [...(mem.pending ?? []), ...mem.recent].filter((l) => atOrBefore(l.pos, pos)).map((l) => l.ja).join(" ");
@@ -935,19 +985,20 @@ export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens
 
   // Candidates in priority order; each line is taken while the budget lasts. A long
   // series keeps the same prompt size: reader-set and active entries first.
-  type Cand = { section: "cast" | "address" | "terms"; line: string; tier: number; order: number };
+  type Cand = { section: StableSection; line: string; pinnedLine: string; tier: number; order: number };
   const cands: Cand[] = [];
   const locked = (s: EntryStatus) => s === "locked" || s === "confirmed";
-  cast.forEach((e) => cands.push({ section: "cast", line: castLine(e), tier: locked(e.status) ? 0 : active.has(e.vi) ? 1 : 4, order: -(e.seen ?? 1) }));
+  cast.forEach((e) => cands.push({ section: "cast", line: castLine(e), pinnedLine: castLine(e), tier: locked(e.status) ? 0 : active.has(e.vi) ? 1 : 4, order: -(e.seen ?? 1) }));
   matrix.forEach((a) =>
-    cands.push({ section: "address", line: addrLine(a), tier: locked(a.status) ? 0 : active.has(a.from) || active.has(a.to) ? 2 : 5, order: -(a.count ?? 1) }),
+    cands.push({ section: "address", line: addrLine(a), pinnedLine: addrLine(a, false), tier: locked(a.status) ? 0 : active.has(a.from) || active.has(a.to) ? 2 : 5, order: -(a.count ?? 1) }),
   );
-  terms.forEach((e) =>
-    cands.push({ section: "terms", line: `- ${e.ja} → ${e.vi} (${e.kind}, ${e.status})`, tier: locked(e.status) ? 0 : recentJa.includes(e.ja) ? 3 : 6, order: -(e.seen ?? 1) }),
-  );
+  terms.forEach((e) => {
+    const l = `- ${e.ja} → ${e.vi} (${e.kind}, ${e.status})`;
+    cands.push({ section: "terms", line: l, pinnedLine: l, tier: locked(e.status) ? 0 : recentJa.includes(e.ja) ? 3 : 6, order: -(e.seen ?? 1) });
+  });
   cands.sort((x, y) => x.tier - y.tier || x.order - y.order);
   let used = estimateTokens(head.join("\n\n"));
-  const taken: Record<Cand["section"], string[]> = { cast: [], address: [], terms: [] };
+  const taken: Array<{ section: StableSection; line: string; pinnedLine: string; pinned: boolean }> = [];
   let dropped = 0;
   for (const c of cands) {
     const t = estimateTokens(c.line) + 1;
@@ -956,18 +1007,9 @@ export function stableContext(mem: SeriesMemory, pos: ReadingPosition, maxTokens
       continue;
     }
     used += t;
-    taken[c.section].push(c.line);
+    taken.push({ section: c.section, line: c.line, pinnedLine: c.pinnedLine, pinned: c.tier === 0 });
   }
-  const parts = [...head];
-  if (taken.cast.length) parts.push("Cast (reuse the Vietnamese names exactly; locked/confirmed = set by the reader):\n" + taken.cast.join("\n"));
-  if (taken.address.length)
-    parts.push(
-      "Directed address (speaker → listener; apply only when both are known for a bubble; never reverse automatically; locked/confirmed = the reader's choice, always follow it; tentative or ambiguous = a hint, what the page shows wins):\n" +
-        taken.address.join("\n"),
-    );
-  if (taken.terms.length) parts.push("Terms:\n" + taken.terms.join("\n"));
-  if (dropped) parts.push(`(${dropped} older entries not shown: not active on recent pages.)`);
-  return parts.join("\n\n") || "(empty — no series knowledge yet)";
+  return { head, taken, dropped };
 }
 
 interface Shown {

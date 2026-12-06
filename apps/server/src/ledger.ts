@@ -11,6 +11,12 @@ export interface LedgerEntry {
   promptTokens?: number;
   completionTokens?: number;
   cachedTokens?: number;
+  /** Tokens written to the provider cache (billed 1.25x on Claude). */
+  cacheWriteTokens?: number;
+  /** Prompt size estimated before sending (estimateRequestTokens). */
+  estTokens?: number;
+  /** The provider counted more than LONG_CONTEXT_TOKENS: a pricier tier on some models. */
+  overLongContext?: boolean;
   ms?: number;
   ttfbMs?: number;
   provider?: string;

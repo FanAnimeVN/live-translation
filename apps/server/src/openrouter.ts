@@ -1,4 +1,4 @@
-import type { PromptPart } from "@lt/core";
+import { estimateRequestTokens, LONG_CONTEXT_TOKENS, REQUEST_TOKEN_GUARD, type PromptPart } from "@lt/core";
 import { assertLocalUrl, env } from "./env";
 import { assertBudget, record } from "./ledger";
 import { estimateUsd, modelInfo } from "./models";
@@ -51,6 +51,11 @@ export async function streamChat(opts: {
     throw new ProviderError(`${opts.model} runs on Ollama's cloud, not on this machine: offline mode never sends pages to another host`, 400, "not-local");
   if (!local && !ollamaCloud && !env.openrouterKey) throw new ProviderError("OPENROUTER_API_KEY is missing in .env.local", 401, "no-key");
   if (!local && !ollamaCloud) await assertBudget(estimateUsd(opts.model));
+  // Never cross into a long-context price tier by accident (Haiku 5.5 costs 5x above 100K tokens).
+  // The memory budgets keep a page request near 5K tokens, so this firing means a bug, not a big page.
+  const estimate = estimateRequestTokens(opts.system, opts.parts);
+  if (!local && estimate.total > REQUEST_TOKEN_GUARD)
+    throw new ProviderError(`Request of ~${estimate.total} tokens (${estimate.images} images) refused: above the ${REQUEST_TOKEN_GUARD}-token guard`, 413, "too-large");
   const info = modelInfo(opts.model);
   // Local Ollama (its default port): native chat API, the only one that can raise the context size.
   const ollamaNative = local && new URL(env.localLlmUrl).port === "11434";
@@ -218,6 +223,9 @@ export async function streamChat(opts: {
       promptTokens: stats.promptTokens,
       completionTokens: stats.completionTokens,
       cachedTokens: stats.cachedTokens,
+      cacheWriteTokens: stats.cacheWriteTokens,
+      estTokens: estimate.total,
+      ...(stats.promptTokens && stats.promptTokens > LONG_CONTEXT_TOKENS ? { overLongContext: true } : {}),
       ms: Math.round(stats.totalMs),
       ttfbMs: stats.ttfbMs === undefined ? undefined : Math.round(stats.ttfbMs),
       provider: local ? "local" : stats.provider,

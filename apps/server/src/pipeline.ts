@@ -33,6 +33,7 @@ import {
   isNotesObject,
   JsonObjectStream,
   stableContext,
+  memoryContextSplit,
   volatileContext,
   parseNotesObject,
   parseRegionObject,
@@ -469,10 +470,12 @@ export async function translatePage(page: PageInput, input: TranslateOptions): P
     const cropIds = o.crops === "all" ? rs.map((r) => r.id) : o.crops === "none" ? [] : undefined;
     const withImage = mode !== "ocr" || !preRead;
     const thumb = mode === "ocr+thumb" && !!preRead;
+    const memory = memoryContextSplit(o.memory, p.position, undefined, frame);
     return buildUserParts({
       title: p.title,
       position: p.position,
-      stableMemory: stableContext(o.memory, p.position, undefined, frame),
+      stableMemory: memory.pinned,
+      workingMemory: memory.working,
       volatileMemory: volatileContext(o.memory, p.position, o.context?.volatileTokens, { ...o.context, frame }) + (timeBlock ? `\n\n${timeBlock}` : ""),
       regions: rs,
       image: { w: d.w, h: d.h },

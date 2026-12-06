@@ -1,7 +1,9 @@
 import { toPermille } from "./geometry";
+import { estimateTokens } from "./memory";
 import type { TextRegion } from "./types";
 
-export const PROMPT_VERSION = "vlm-ja-vi-v5";
+/** v6: model-proposed memory moved after the cache breakpoint (same content as v5). */
+export const PROMPT_VERSION = "vlm-ja-vi-v6";
 
 export const SYSTEM_PROMPT = `You are an expert Japanese→Vietnamese manga translator working for a top Vietnamese scanlation team. You receive ONE manga page (Japanese manga reads right to left, top to bottom) with numbered text regions outlined in color, optional zoomed crops of small regions, and the story memory of what the reader has already read.
 
@@ -118,6 +120,11 @@ export interface PromptInput {
   position: { chapter: number; page: number };
   /** Series profile, cast, address matrix, terms: changes rarely (cached prefix). */
   stableMemory: string;
+  /**
+   * Model-proposed cast, address and terms ranked for this page (memoryContextSplit): it changes
+   * every page, so it is sent after the cache breakpoint. Omitted: everything is in stableMemory.
+   */
+  workingMemory?: string;
   /** Story so far and recent dialogue: changes every page. */
   volatileMemory: string;
   regions: TextRegion[];
@@ -149,6 +156,7 @@ export function buildUserParts(input: PromptInput): PromptPart[] {
       type: "text",
       text:
         `Now: chapter ${input.position.chapter}, page ${input.position.page}.\n\n` +
+        (input.workingMemory ? `STORY MEMORY — proposed by the model, active around this page (follow the reader-set entries above when they disagree):\n${input.workingMemory}\n\n` : "") +
         `STORY MEMORY — recent:\n${input.volatileMemory}\n\n` +
         `REGIONS on this page (box = x1,y1,x2,y2 in 0-1000 page coordinates):\n${manifest}`,
     },
@@ -185,4 +193,70 @@ export function buildUserParts(input: PromptInput): PromptPart[] {
       : `Translate all ${regions.length} regions now. JSON Lines only.`,
   });
   return parts;
+}
+
+/**
+ * Above this many prompt tokens a request moves to the long-context price tier on some models
+ * (Claude Haiku 5.5: $0.10/$0.50 per million up to 100K, $0.50/$2.50 beyond: five times the price).
+ */
+export const LONG_CONTEXT_TOKENS = 100_000;
+/** Refuse to send a request estimated above this: a safety margin under LONG_CONTEXT_TOKENS. */
+export const REQUEST_TOKEN_GUARD = 90_000;
+/**
+ * Upper bound for one image: Claude downsizes images to about 1.15 megapixels (long side ≤ 1568 px),
+ * which is at most ~1,600 tokens; Gemini and Qwen count fewer for the sizes this app sends.
+ */
+export const IMAGE_TOKENS_MAX = 1600;
+
+/** Width and height of a base64 PNG or JPEG data URL, read from its header; undefined if unknown. */
+export function dataUrlSize(dataUrl: string): { w: number; h: number } | undefined {
+  const comma = dataUrl.indexOf(",");
+  if (comma < 0) return undefined;
+  let bytes: Uint8Array;
+  try {
+    // The header is near the start of the file; JPEG can carry EXIF first, so read up to 64 KB.
+    const b64 = dataUrl.slice(comma + 1, comma + 1 + 87_384);
+    const bin = atob(b64.slice(0, b64.length - (b64.length % 4)));
+    bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  } catch {
+    return undefined;
+  }
+  const u16 = (i: number) => (bytes[i] << 8) | bytes[i + 1];
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes.length >= 24) {
+    const u32 = (i: number) => ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0;
+    return { w: u32(16), h: u32(20) };
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
+    let i = 2;
+    while (i + 9 < bytes.length) {
+      if (bytes[i] !== 0xff) return undefined;
+      const marker = bytes[i + 1];
+      // SOF0..SOF15 except DHT (C4), JPG (C8) and DAC (CC) carry the frame size.
+      if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) return { w: u16(i + 7), h: u16(i + 5) };
+      i += 2 + u16(i + 2);
+    }
+  }
+  return undefined;
+}
+
+/** Image tokens as Claude counts them (w×h/750 after its downscale to ≤1568 px and ≈1.15 MP). */
+export function imageTokens(size: { w: number; h: number } | undefined): number {
+  if (!size) return IMAGE_TOKENS_MAX;
+  const s = Math.min(1, 1568 / Math.max(size.w, size.h), Math.sqrt(1_150_000 / (size.w * size.h)));
+  return Math.min(IMAGE_TOKENS_MAX, Math.ceil((size.w * s * size.h * s) / 750));
+}
+
+/** Conservative prompt size of a request (system + parts), before it is sent. */
+export function estimateRequestTokens(system: string, parts: PromptPart[]): { text: number; images: number; total: number } {
+  let text = estimateTokens(system);
+  let images = 0;
+  let imageTotal = 0;
+  for (const p of parts) {
+    if (p.type === "text") text += estimateTokens(p.text) + 4;
+    else {
+      images++;
+      imageTotal += imageTokens(dataUrlSize(p.dataUrl));
+    }
+  }
+  return { text, images, total: text + imageTotal };
 }
