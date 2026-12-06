@@ -151,6 +151,8 @@ export function eraseRegion(
      * its spikes and speed lines would be painted over as one white block.
      */
     glyphBoxes?: Box[];
+    /** The text boxes themselves (default `members`): a glyph near a balloon's outline is taken back only inside them. */
+    textBoxes?: Box[];
   } = {},
 ): EraseReport {
   const bounds = { w: img.width, h: img.height };
@@ -163,9 +165,10 @@ export function eraseRegion(
   // A balloon or caption box is erased by filling its interior, with the paper colour
   // that dominates inside it. Sampling around the text box instead can land on the
   // box's own border when the text fills it, which would skip a plain caption box.
+  const text = { members: opts.textBoxes ?? members, charSize: opts.charSize };
   if (opts.bubble && opts.mode !== "glyph") {
     const paper = dominantPaper(img, opts.bubble);
-    const interior = paper && bubbleInterior(img, opts.bubble, paper);
+    const interior = paper && bubbleInterior(img, opts.bubble, paper, text);
     if (paper && interior) {
       return { mode: "box", bg: paper, ink: interior.inkSamples ?? guessInk(paper), flatness: 1, inkShare: 0, midShare: 0, erasedPixels: interior.erased, interior: interior.interior };
     }
@@ -184,7 +187,7 @@ export function eraseRegion(
   // Inside a balloon, repaint its interior found by flood fill: the outline and
   // everything outside it (speed lines in the box corners, tails, art) stay intact.
   if (opts.bubble && opts.mode !== "glyph") {
-    const interior = bubbleInterior(img, opts.bubble, bg);
+    const interior = bubbleInterior(img, opts.bubble, bg, text);
     if (interior) {
       const ink = interior.inkSamples;
       return { mode: "box", bg, ink: ink ?? guessInk(bg), flatness, inkShare, midShare, erasedPixels: interior.erased, interior: interior.interior };
@@ -280,9 +283,15 @@ export function eraseRegion(
  * Flood-fill the paper inside a balloon from its centre, then add everything the
  * fill encloses (the glyphs). Paints that interior with the paper colour. Returns
  * null when the fill leaks out to the box edge (open outline, loose box), so the
- * caller falls back to erasing glyph strokes only.
+ * caller falls back to erasing glyph strokes only. With `text`, glyphs set a few pixels
+ * from the outline are taken back from it (`reclaimGlyphs`).
  */
-export function bubbleInterior(img: RGBAImage, bubble: Box, bg: RGB): { erased: number; inkSamples?: RGB; interior: InteriorMask } | null {
+export function bubbleInterior(
+  img: RGBAImage,
+  bubble: Box,
+  bg: RGB,
+  text?: { members: Box[]; charSize?: number },
+): { erased: number; inkSamples?: RGB; interior: InteriorMask } | null {
   const b = clampBox(bubble, img.width, img.height);
   const bx = Math.floor(b.x);
   const by = Math.floor(b.y);
@@ -343,6 +352,11 @@ export function bubbleInterior(img: RGBAImage, bubble: Box, bg: RGB): { erased: 
       }
     }
   }
+  if (text?.charSize) {
+    const strong = new Uint8Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (dist(img.data, at(x, y), bg) > INK_DISTANCE) strong[y * w + x] = 1;
+    reclaimGlyphs(strong, filled, outside, w, h, { x: bx, y: by }, text.members, text.charSize);
+  }
   // A burst balloon can open into speed lines: the fill then slips between the lines and
   // encloses stretches of them. When the fill reached the box edge, long hair-thin strokes
   // are art, not glyphs: keep them. (A closed balloon erases everything inside, dashes too.)
@@ -376,6 +390,82 @@ export function bubbleInterior(img: RGBAImage, bubble: Box, bg: RGB): { erased: 
     inkSamples: ink[0].length > 20 ? [median(ink[0]), median(ink[1]), median(ink[2])] : undefined,
     interior: { x: bx, y: by, w, h, mask },
   };
+}
+
+/**
+ * Glyphs set a few pixels from the outline (the first glyph of a column just under a balloon's top,
+ * a "!" in its tip): the 1 px growth that closes hairline gaps in the outline also joins them to it,
+ * so the fill leaves them outside, as outline, and they stayed next to the lettering. A piece of strong
+ * ink (`strong`, 8-connected: the faint antialiased pixels that often bridge a glyph to the outline left
+ * out) is text and goes back inside, with a 2 px antialiased rim that stops 1 px short of other ink
+ * (the outline keeps its edge), when it:
+ * - lies wholly inside a text box padded by 3 px, off the balloon box edge;
+ * - is at most 1.3 characters each way and not a hairline about half a character long (art);
+ * - faces the balloon's paper: a fifth of the ring 3 px around it is filled interior. Hatching or art
+ *   beyond the outline never touches that paper. A piece enclosed by another part of the same glyph
+ *   (the 才 inside 門) faces only that glyph: it goes back with it, lying within its box.
+ * A glyph whose strokes run into the outline stays part of it.
+ */
+function reclaimGlyphs(strong: Uint8Array, filled: Uint8Array, outside: Uint8Array, w: number, h: number, at: { x: number; y: number }, boxes: Box[], charSize: number): void {
+  const inBox = new Uint8Array(w * h);
+  for (const m of boxes) {
+    const x0 = Math.max(0, Math.floor(m.x - 3 - at.x)), y0 = Math.max(0, Math.floor(m.y - 3 - at.y));
+    const x1 = Math.min(w, Math.ceil(m.x + m.w + 3 - at.x)), y1 = Math.min(h, Math.ceil(m.y + m.h + 3 - at.y));
+    for (let y = y0; y < y1; y++) if (x1 > x0) inBox.fill(1, y * w + x0, y * w + x1);
+  }
+  const limit = 1.3 * charSize;
+  const seen = new Uint8Array(w * h);
+  type Piece = { x0: number; y0: number; x1: number; y1: number; ox: number; oy: number; ww: number; wh: number; rim: Uint8Array; faces: boolean };
+  const pieces: Piece[] = [];
+  for (let s = 0; s < w * h; s++) {
+    if (!strong[s] || !outside[s] || !inBox[s] || seen[s]) continue;
+    const piece = [s];
+    seen[s] = 1;
+    let x0 = w, y0 = h, x1 = 0, y1 = 0, fits = true;
+    for (let k = 0; k < piece.length; k++) {
+      const p = piece[k];
+      const x = p % w, y = (p - x) / w;
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      if (!inBox[p] || x === 0 || y === 0 || x === w - 1 || y === h - 1) fits = false;
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const q = ny * w + nx;
+          if (strong[q] && !seen[q]) {
+            seen[q] = 1;
+            piece.push(q);
+          }
+        }
+    }
+    const pw = x1 - x0 + 1, ph = y1 - y0 + 1;
+    if (!fits || pw > limit || ph > limit || (Math.min(pw, ph) <= 1 && Math.max(pw, ph) >= 0.5 * charSize)) continue;
+    // The piece, its rim (2 px) and the ring 3 px out, in a window around it.
+    const ox = Math.max(0, x0 - 4), oy = Math.max(0, y0 - 4);
+    const ww = Math.min(w, x1 + 5) - ox, wh = Math.min(h, y1 + 5) - oy;
+    const local = new Uint8Array(ww * wh);
+    const others = new Uint8Array(ww * wh);
+    for (const p of piece) local[(Math.floor(p / w) - oy) * ww + (p % w) - ox] = 1;
+    for (let q = 0; q < ww * wh; q++) if (!local[q] && strong[(oy + Math.floor(q / ww)) * w + ox + (q % ww)]) others[q] = 1;
+    const near = dilate(others, ww, wh, 1);
+    const grown = dilate(local, ww, wh, 2);
+    const ring = dilate(grown, ww, wh, 1);
+    const rim = new Uint8Array(ww * wh);
+    let around = 0, paper = 0;
+    for (let q = 0; q < ww * wh; q++) {
+      if (grown[q] && (local[q] || !near[q])) rim[q] = 1;
+      if (!ring[q] || grown[q]) continue;
+      around++;
+      if (filled[(oy + Math.floor(q / ww)) * w + ox + (q % ww)]) paper++;
+    }
+    pieces.push({ x0, y0, x1, y1, ox, oy, ww, wh, rim, faces: around > 0 && paper >= 0.2 * around });
+  }
+  const facing = pieces.filter((p) => p.faces);
+  const within = (p: Piece, g: Piece) => p.x0 >= g.x0 - 1 && p.y0 >= g.y0 - 1 && p.x1 <= g.x1 + 1 && p.y1 <= g.y1 + 1;
+  for (const p of pieces) {
+    if (!p.faces && !facing.some((g) => within(p, g))) continue;
+    for (let q = 0; q < p.ww * p.wh; q++) if (p.rim[q]) outside[(p.oy + Math.floor(q / p.ww)) * w + p.ox + (q % p.ww)] = 0;
+  }
 }
 
 /** Enclosed (neither paper nor outside) components that are long and hair-thin: speed lines, not glyphs. */

@@ -50,6 +50,7 @@ export const MODELS: ModelInfo[] = [
   { id: "local/gemma4:e4b-it-qat", label: "Gemma 4 E4B (máy bạn, offline · 6.1 GB)", tier: "local", inUsd: 0, outUsd: 0 },
   { id: "local/qwen3-vl:4b-instruct", label: "Qwen3-VL 4B (máy bạn, offline · 3.3 GB)", tier: "local", inUsd: 0, outUsd: 0 },
   { id: "local/gemma4:e2b", label: "Gemma 4 E2B (máy bạn, offline · 4.6 GB)", tier: "local", inUsd: 0, outUsd: 0 },
+  { id: "local/qwen3:4b-instruct-2507-q4", label: "Qwen3 4B (máy bạn, offline · 2.5 GB, không đọc ảnh)", tier: "local", inUsd: 0, outUsd: 0 },
 ];
 // Ollama cloud (signed-in local daemon, free until 2026-10-22 23:59 UTC; list $0.15 / $0.015 cached / $0.60 per 1M).
 // Hidden: needs `ollama signin`, and it is a cloud service, not the offline mode.

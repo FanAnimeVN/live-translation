@@ -8,7 +8,7 @@
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { cer, chrfScore, chrfStats, emptyMemory, mergePage, normalizeJa, percentile, type ChrfStats, type PageResult, type SeriesMemory } from "@lt/core";
+import { cer, chrfScore, chrfStats, emptyMemory, mergePage, normalizeJa, percentile, type ChrfStats, type ContextMode, type PageResult, type SeriesMemory } from "@lt/core";
 import { listPages, modelInfo, PRIVATE_DIR, readPageImage, spentUsd, translatePage, type ReadingMode } from "@lt/server";
 import { matchRegions, validGt } from "./gt";
 
@@ -32,6 +32,8 @@ const systemPrompt = arg("system-file", "") ? await readFile(arg("system-file", 
 const recall = !process.argv.includes("--no-recall");
 // --reading image | ocr+image | ocr: how the model gets the text (apps/server/src/pipeline.ts ReadingMode).
 const reading = (arg("reading", "") || undefined) as ReadingMode | undefined;
+// --context off | flat | team: before/after of the group's context management, on the same pages.
+const contextMode = arg("context", "flat") as ContextMode;
 const runId = arg("run", new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19));
 const safe = (s: string) => s.replace(/[^a-zA-Z0-9._-]/g, "_");
 const outDir = join(PRIVATE_DIR, "eval", runId);
@@ -80,9 +82,9 @@ for (const model of models) {
       try {
         const result = await translatePage(
           { id: page.id, title: page.title, seriesId: page.seriesId, position: page.position, bytes: await readPageImage(page) },
-          { model, memory, extra, systemPrompt, recall, reading },
+          { model, memory, extra, systemPrompt, recall, reading, contextMode },
         );
-        memories.set(page.seriesId, mergePage(memory, page.id, page.position, result.notes, Object.values(result.translations)).memory);
+        if (contextMode !== "off") memories.set(page.seriesId, mergePage(memory, page.id, page.position, result.notes, Object.values(result.translations), result.scene).memory);
         if (run === 1) await writeFile(join(dir, `${safe(page.id)}.json`), JSON.stringify(result), "utf8");
         const s = score(result, page.gt, page.size);
         scores.push({ ...base, ...s, ok: true });

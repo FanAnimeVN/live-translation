@@ -47,6 +47,62 @@ export interface RegionTranslation {
   seq: number;
   /** Deterministic post-fixes that were applied, for transparency. */
   fixes: string[];
+  /** The pair the model says it used (only when the team's context management is on). */
+  pair?: AddressPair;
+  /** Which pair the address resolver settled on, and why. */
+  choice?: AddressChoice;
+  /** Unsure pair: the proposal's [Needs Review], a flag and never text lettered on the page. */
+  needsReview?: boolean;
+}
+
+export interface AddressPair {
+  self?: string;
+  address?: string;
+  conf?: number;
+}
+
+export interface AddressChoice {
+  source: "locked" | "ledger" | "inferred" | "neutral";
+  self?: string;
+  address?: string;
+  confidence: number;
+  needsReview: boolean;
+  /** Whether this choice may enter the ledger. */
+  write: boolean;
+}
+
+/** "off": each page alone, no memory. "flat": one memory for the whole story. "team": the group's algorithms. */
+export const CONTEXT_MODES = ["off", "flat", "team"] as const;
+export type ContextMode = (typeof CONTEXT_MODES)[number];
+
+export interface PageSurround {
+  /** Dark share of the page border (0–1). */
+  ring: number;
+  /** Dark share of the gutters between panels (0–1). */
+  gutter: number;
+  dark: boolean;
+}
+
+export interface FlashbackSignal {
+  id: "dark" | "narration" | "address" | "past-in-bubble" | "present-incident" | "exit";
+  points: number;
+  evidence: string;
+}
+
+/** One page on the story's timeline: the scene label and the ledger (frame) it reads and writes. */
+export interface TimeEntry {
+  pageId: string;
+  pos: ReadingPosition;
+  scene: "present" | "flashback";
+  /** "present", or the id of one flashback. */
+  frame: string;
+  score: number;
+  /** Points towards the end of the open flashback. */
+  exit: number;
+  signals: FlashbackSignal[];
+  surround: PageSurround;
+  /** False when no text could be read before translating: only the picture was scored. */
+  textRead: boolean;
 }
 
 export type NameKind = "character" | "place" | "org" | "term" | "other";
@@ -183,6 +239,10 @@ export interface PageResult {
   repairedIds: string[];
   /** Present when the page referred back to earlier events (prompt v4). */
   recall?: RecallInfo;
+  /** Context management the page was translated with (absent: "flat"). */
+  contextMode?: ContextMode;
+  /** Scene label: present or flashback, with the score behind it ("team" only). */
+  scene?: TimeEntry;
   createdAt: string;
 }
 
@@ -215,6 +275,8 @@ export type TranslateEvent =
   | { type: "detected"; pageId: string; image: { w: number; h: number }; regions: TextRegion[]; detectMs: number }
   | { type: "region"; t: RegionTranslation; atMs: number }
   | { type: "notes"; notes: PageNotes }
+  /** The time frame, decided before the model reads the page ("team" only). */
+  | { type: "scene"; scene: TimeEntry }
   /** Text the reader model found outside every detected region, located and added after the page. */
   | { type: "regions-added"; regions: TextRegion[] }
   /** Backgrounds reconstructed while the page was being translated (image data, never stored). */

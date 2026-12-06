@@ -12,6 +12,9 @@ const RegionLine = z.object({
   to: str.optional(),
   addressee: str.optional(),
   style: z.array(str).optional(),
+  self_vi: str.optional(),
+  address_vi: str.optional(),
+  conf: z.preprocess((v) => (typeof v === "number" ? v : undefined), z.number().optional()),
 });
 
 const NAME_KINDS: NameKind[] = ["character", "place", "org", "term", "other"];
@@ -68,6 +71,11 @@ export function parseRegionObject(value: unknown, validIds: ReadonlySet<string>,
     vi = stacked.text;
     fixes.push("honorific-no-stack");
   }
+  const paused = pauseAfterPhrase(vi);
+  if (paused !== vi) {
+    vi = paused;
+    fixes.push("pause-after-phrase");
+  }
   return {
     id,
     ja,
@@ -78,6 +86,9 @@ export function parseRegionObject(value: unknown, validIds: ReadonlySet<string>,
     style: (v.style ?? []).map((s) => s.trim()).filter(Boolean),
     seq,
     fixes,
+    ...(v.self_vi?.trim() || v.address_vi?.trim()
+      ? { pair: { self: v.self_vi?.trim() || undefined, address: v.address_vi?.trim() || undefined, ...(v.conf !== undefined && { conf: Math.max(0, Math.min(1, v.conf)) }) } }
+      : {}),
   };
 }
 
@@ -184,4 +195,42 @@ export function fixHonorificStacking(text: string): { text: string; count: numbe
     return lead + v;
   });
   return { text: out, count };
+}
+
+// A pause that opens a Japanese line (・・・いいわ！) reads in Vietnamese after the first phrase
+// ("Được thôi...!"), not before it ("...Được thôi!"). The model keeps the source's order, so the line is
+// fixed after it comes back: the dots stay, only their place changes.
+const LEAD_PAUSE = /^[ \t]*(\.{2,}|…+|‥+|・{2,})[ \t]*/u;
+const DOTS = ".…‥・";
+const STOPS = "!?！？;:";
+const COMMAS = ",、";
+const LONG_SOUND = "—–ー~〜"; // a drawn-out sound: the pause cannot go after it
+const isUpper = (c: string) => c !== c.toLowerCase() && c === c.toUpperCase();
+
+/**
+ * "...Được thôi!" -> "Được thôi...!". Left as it is: dots alone, dots before "!?", dots on their own line,
+ * a lowercase word (the sentence goes on from the balloon before), and a first phrase that already ends
+ * in dots or a drawn-out sound.
+ */
+export function pauseAfterPhrase(text: string): string {
+  const lead = LEAD_PAUSE.exec(text);
+  if (!lead) return text;
+  const rest = text.slice(lead[0].length);
+  if (!rest || !isUpper(rest[0])) return text;
+  const dots = lead[1][0] === "・" ? ".".repeat(lead[1].length) : lead[1]; // Japanese middle dots copied into the line
+  for (let i = 0; i < rest.length; i++) {
+    const ch = rest[i];
+    const next = rest[i + 1] ?? "";
+    if (LONG_SOUND.includes(ch)) return text;
+    if (DOTS.includes(ch)) {
+      if (ch === "." && /\d/.test(rest[i - 1] ?? "") && /\d/.test(next)) continue; // 1.5
+      if (ch === "." && !(next && DOTS.includes(next))) return rest.slice(0, i).trimEnd() + dots + rest.slice(i + 1); // "Rõ." -> "Rõ..."
+      return text; // the phrase already ends on a pause: two pauses must not merge into one
+    }
+    if (COMMAS.includes(ch)) return rest.slice(0, i).trimEnd() + dots + rest.slice(i + 1); // "Ừ thì, chắc là" -> "Ừ thì... chắc là"
+    // a capital on the next line starts a new sentence
+    if (STOPS.includes(ch) || (ch === "\n" && next && isUpper(next))) return rest.slice(0, i).trimEnd() + dots + rest.slice(i);
+  }
+  const body = rest.trimEnd();
+  return body + dots + rest.slice(body.length);
 }

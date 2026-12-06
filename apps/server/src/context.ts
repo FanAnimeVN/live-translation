@@ -272,7 +272,7 @@ export async function planMemoryUpdate(mem: SeriesMemory, force = false, model =
   if (lines) {
     // Bounded whatever the length of the series: L3 + chapter digest + the cast this dialogue involves.
     const current = backgroundInput(mem);
-    const dialogue = pending.map((l) => `${l.pageId}:${l.regionId} [${l.speaker}${l.to && l.to !== "unknown" ? `→${l.to}` : ""}] ${l.ja} => ${l.vi}`).join("\n");
+    const dialogue = pending.map((l) => `${l.pageId}:${l.regionId}${l.frame ? " (flashback)" : ""} [${l.speaker}${l.to && l.to !== "unknown" ? `→${l.to}` : ""}] ${l.ja} => ${l.vi}`).join("\n");
     const r = await jsonCall<MemoryUpdate>(UPDATE_SYSTEM, `CURRENT MEMORY:\n${JSON.stringify(current)}\n\nNEW DIALOGUE:\n${dialogue}`, "memory-update", model);
     update = r.value;
     costUsd += r.costUsd;

@@ -1,0 +1,27 @@
+{
+  "name": "live-translation-webapp",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "start": "npm -w @lt/demo run build && npm -w @lt/server run start",
+    "dev": "npm -w @lt/demo run build && npm -w @lt/server run dev",
+    "models": "tsx tools/setup/fetch-models.ts",
+    "demo:prepare": "tsx tools/demo/prepare.ts",
+    "check": "npm run typecheck && npm test",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

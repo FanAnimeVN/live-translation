@@ -36,3 +36,6 @@ ProjectsLive-translation-package-qa-*/
 
 .vercel
 .env*
+
+# browser-automation screenshots and logs
+.playwright-mcp/

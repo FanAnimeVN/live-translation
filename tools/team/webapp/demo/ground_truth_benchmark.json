@@ -1,0 +1,218 @@
+[
+ {
+  "page_id": "OM-tojime_no_siora-001",
+  "source_title": "Tojime no Siora",
+  "page_index": 1,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/000.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-002",
+  "source_title": "Tojime no Siora",
+  "page_index": 2,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/001.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-003",
+  "source_title": "Tojime no Siora",
+  "page_index": 3,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/002.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-004",
+  "source_title": "Tojime no Siora",
+  "page_index": 4,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/003.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-005",
+  "source_title": "Tojime no Siora",
+  "page_index": 5,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/004.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-006",
+  "source_title": "Tojime no Siora",
+  "page_index": 6,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/005.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-007",
+  "source_title": "Tojime no Siora",
+  "page_index": 7,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/006.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-008",
+  "source_title": "Tojime no Siora",
+  "page_index": 8,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/007.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-009",
+  "source_title": "Tojime no Siora",
+  "page_index": 9,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/008.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "OM-tojime_no_siora-010",
+  "source_title": "Tojime no Siora",
+  "page_index": 10,
+  "image_file": "../../dataset/openmantra/images/tojime_no_siora/ja/009.jpg",
+  "image_size": {
+   "w": 830,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-000",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 0,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/000.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-001",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 1,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/001.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-002",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 2,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/002.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-003",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 3,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/003.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-004",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 4,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/004.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-006",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 6,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/006.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-007",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 7,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/007.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ },
+ {
+  "page_id": "MN109-UchiNoNyan'sDiary-009",
+  "source_title": "Uchi no Nyan's Diary",
+  "page_index": 9,
+  "image_file": "../../dataset/Manga109/images/UchiNoNyan'sDiary/009.jpg",
+  "image_size": {
+   "w": 1654,
+   "h": 1170
+  },
+  "reading_direction": "RTL",
+  "bubbles": []
+ }
+]

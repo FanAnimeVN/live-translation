@@ -2,18 +2,33 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   activeNames,
+  ADDRESS_ADDENDUM,
+  ADDRESS_SYSTEM,
+  addressRule,
+  advanceTime,
   applyRegionRules,
   area,
   atOrBefore,
+  buildAddressParts,
   buildUserParts,
   center,
+  chooseAddress,
   clampBox,
   containment,
   containsPoint,
   expand,
+  emptyMemory,
   fromPermille,
   iou,
+  pageSurround,
+  pairDiffers,
+  PRESENT,
   roundBox,
+  scoreFlashback,
+  timeBefore,
+  timeContext,
+  type ContextMode,
+  type TimeEntry,
   type MissedNote,
   isNotesObject,
   JsonObjectStream,
@@ -91,6 +106,12 @@ export interface TranslateOptions {
    * falls back to image reading.
    */
   reading?: ReadingMode;
+  /**
+   * Context management, the before/after switch of the demo. "off": the page alone, nothing from
+   * earlier pages. "flat": one memory for the whole story (default). "team": the group's algorithms:
+   * time frame scored before translating, a ledger per frame, the address resolver with its review flag.
+   */
+  contextMode?: ContextMode;
 }
 
 export type ReadingMode = "image" | "ocr+image" | "ocr+thumb" | "ocr";
@@ -129,7 +150,9 @@ async function faceReferences(p: PageInput, o: TranslateOptions): Promise<Array<
  * One page: detect regions → one streamed vision request that reads and translates
  * every region in context → one bounded repair for ids the model skipped.
  */
-export async function translatePage(page: PageInput, opts: TranslateOptions): Promise<PageResult> {
+export async function translatePage(page: PageInput, input: TranslateOptions): Promise<PageResult> {
+  const mode = input.contextMode ?? "flat";
+  const opts: TranslateOptions = mode === "off" ? { ...input, memory: emptyMemory(page.seriesId, page.title), recall: false, refImage: undefined } : input;
   const t0 = performance.now();
   const emit = opts.emit ?? (() => {});
   const decoded = await decodeImage(page.bytes);
@@ -137,7 +160,9 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
   const regions = det.regions;
   emit({ type: "detected", pageId: page.id, image: { w: decoded.w, h: decoded.h }, regions, detectMs: det.ms });
 
-  const reading = opts.reading ?? DEFAULT_READING;
+  // The time check needs the words before the model call, so "team" always reads with OCR first.
+  const asked = opts.reading ?? DEFAULT_READING;
+  const reading: ReadingMode = mode === "team" && asked === "image" ? "ocr+image" : asked;
   const tOcr = performance.now();
   let preRead: Record<string, string> | undefined;
   if (reading !== "image" && regions.length && !opts.model.startsWith("mock/")) {
@@ -152,6 +177,20 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
   const ocrMs = preRead ? Math.round(performance.now() - tOcr) : undefined;
   // Work that needs no translation (speculative inpainting) starts now: after the OCR, which shares the GPU.
   opts.onDetected?.(decoded, regions);
+
+  // Algorithms 1 and 2A: check time before translating, from the picture and the OCR text.
+  let time: TimeEntry | undefined;
+  let timeBlock = "";
+  if (mode === "team") {
+    const prev = timeBefore(opts.memory, page.position);
+    const calls = opts.memory.address.flatMap((a) => (a.call && !a.frame && atOrBefore(a.knownFrom, page.position) ? [a.call] : []));
+    const lines = regions.map((r) => ({ kind: r.kind, ja: preRead?.[r.id] ?? "" }));
+    const scored = scoreFlashback({ surround: pageSurround(decoded.ctx.getImageData(0, 0, decoded.w, decoded.h)), prevGutter: prev?.surround.gutter, lines, calls });
+    time = advanceTime(prev, scored, { pageId: page.id, pos: page.position });
+    timeBlock = timeContext(time, prev);
+    emit({ type: "scene", scene: time });
+  }
+  const frame = time?.frame;
 
   const translations: Record<string, RegionTranslation> = {};
   const notes: PageNotes = { names: [], address: [], missed: [] };
@@ -194,7 +233,7 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
     let raw = "";
     const stats = await streamChat({
       model: opts.model,
-      system: opts.systemPrompt ?? SYSTEM_PROMPT,
+      system: (opts.systemPrompt ?? SYSTEM_PROMPT) + (mode === "team" ? ADDRESS_ADDENDUM : ""),
       parts: await requestParts(page, decoded, regions, opts, onlyIds, preRead, reading),
       purpose: onlyIds ? "repair" : "translate-page",
       pageId: page.id,
@@ -238,6 +277,7 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
   }
 
   const recall = await recallPass();
+  if (mode === "team") await resolveAddress();
 
   const result: PageResult = {
     pageId: page.id,
@@ -248,7 +288,9 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
     translations,
     notes,
     model: opts.model,
-    promptVersion: opts.systemPrompt ? "custom" : PROMPT_VERSION,
+    promptVersion: opts.systemPrompt ? "custom" : mode === "team" ? `${PROMPT_VERSION}+team` : PROMPT_VERSION,
+    contextMode: mode,
+    ...(time ? { scene: time } : {}),
     timings: {
       detectMs: Math.round(det.ms),
       ttfbMs: ttfbMs === undefined ? undefined : Math.round(ttfbMs),
@@ -264,6 +306,54 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
   };
   emit({ type: "done", result });
   return result;
+
+  /**
+   * Algorithm 2B on every dialogue line, then one bounded text-only revision of the lines written
+   * with another pair than the one chosen. A line the revision does not reach keeps its text and
+   * is flagged. Only pairs the resolver accepted may enter the ledger.
+   */
+  async function resolveAddress(): Promise<void> {
+    const f = frame ?? PRESENT;
+    const accepted = new Set<string>();
+    const revise: RegionTranslation[] = [];
+    for (const t of Object.values(translations)) {
+      if (t.role !== "dialogue") continue;
+      const choice = chooseAddress(opts.memory, page.position, f, t);
+      if (!choice) continue;
+      t.choice = choice;
+      if (choice.needsReview) t.needsReview = true;
+      if (choice.write) accepted.add(`${t.speaker}→${t.to}`);
+      if (pairDiffers(t.pair, choice)) revise.push(t);
+    }
+    notes.address = notes.address.filter((a) => accepted.has(`${a.from}→${a.to}`) || (addressRule(opts.memory, page.position, f, a.from, a.to)?.status ?? "auto") !== "auto");
+    if (!revise.length || opts.model.startsWith("mock/")) return;
+    const pending = new Set(revise.map((t) => t.id));
+    const parser = new JsonObjectStream((value) => {
+      const v = value as { id?: unknown; vi?: unknown };
+      if (typeof v.id !== "string" || typeof v.vi !== "string" || !v.vi.trim() || !pending.has(v.id)) return;
+      const t = translations[v.id];
+      t.vi = v.vi.trim();
+      t.pair = { ...t.pair, self: t.choice?.self, address: t.choice?.address };
+      t.fixes = [...t.fixes, "address"];
+      pending.delete(v.id);
+      emit({ type: "region", t, atMs: Math.round(performance.now() - t0) });
+    });
+    const stats = await streamChat({
+      model: opts.model,
+      system: ADDRESS_SYSTEM,
+      parts: buildAddressParts(revise.map((t) => ({ id: t.id, ja: t.ja, vi: t.vi, self: t.choice?.self, address: t.choice?.address }))),
+      purpose: "address-revise",
+      pageId: page.id,
+      signal: opts.signal,
+      maxTokens: 1200,
+      onText: (d) => parser.push(d),
+    });
+    usage.promptTokens += stats.promptTokens ?? 0;
+    usage.completionTokens += stats.completionTokens ?? 0;
+    usage.cachedTokens += stats.cachedTokens ?? 0;
+    usage.costUsd += stats.costUsd;
+    for (const id of pending) translations[id].needsReview = true;
+  }
 
   /**
    * Lines the reader model flagged as referring back to earlier events: look up L1 cards
@@ -382,8 +472,8 @@ export async function translatePage(page: PageInput, opts: TranslateOptions): Pr
     return buildUserParts({
       title: p.title,
       position: p.position,
-      stableMemory: stableContext(o.memory, p.position),
-      volatileMemory: volatileContext(o.memory, p.position, o.context?.volatileTokens, o.context),
+      stableMemory: stableContext(o.memory, p.position, undefined, frame),
+      volatileMemory: volatileContext(o.memory, p.position, o.context?.volatileTokens, { ...o.context, frame }) + (timeBlock ? `\n\n${timeBlock}` : ""),
       regions: rs,
       image: { w: d.w, h: d.h },
       markedPageDataUrl: withImage ? await markedPageDataUrl(d, rs, undefined, thumb ? THUMB_SIDE : undefined) : undefined,

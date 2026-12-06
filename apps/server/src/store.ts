@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { PRIVATE_DIR } from "./env";
+import { PRIVATE_DIR, ROOT } from "./env";
 
 /**
  * Where the server keeps text state (invites, quotas, story memory, cached results, the spend total).
@@ -27,10 +27,28 @@ async function redis<T>(...command: Array<string | number>): Promise<T> {
   return body.result as T;
 }
 
+/**
+ * Demo seed (read only): results and story memory recorded for the demo pages (tools/demo/prepare.ts),
+ * one JSON file of { key: text } committed with the app so every team member opens the same translated
+ * pages without a key. Anything the reader saves goes to PRIVATE_DIR and wins over the seed; the seed
+ * itself is never written. DEMO_SEED="" turns it off.
+ */
+export const SEED_FILE = process.env.DEMO_SEED ?? join(ROOT, "demo", "seed.json");
+const SEEDED = /^(results|memory)\//;
+let seed: Promise<Map<string, string>> | undefined;
+const seedText = (key: string) =>
+  (seed ??= SEED_FILE
+    ? readFile(SEED_FILE, "utf8").then(
+        (t) => new Map(Object.entries(JSON.parse(t) as Record<string, string>)),
+        () => new Map<string, string>(),
+      )
+    : Promise.resolve(new Map<string, string>())).then((m) => m.get(key) ?? null);
+
 /** Keys are relative paths ("memory/ns/series.json"): a file under PRIVATE_DIR, or a Redis key. */
 export async function getText(key: string): Promise<string | null> {
   if (STORE === "redis") return redis<string | null>("GET", PREFIX + key);
-  return readFile(join(PRIVATE_DIR, key), "utf8").catch(() => null);
+  const own = await readFile(join(PRIVATE_DIR, key), "utf8").catch(() => null);
+  return own != null || !SEEDED.test(key) ? own : seedText(key);
 }
 
 export async function putText(key: string, text: string): Promise<void> {
