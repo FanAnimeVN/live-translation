@@ -134,10 +134,18 @@ export function App() {
     setPanelPref(open);
     writePref(PANEL_PREF, open);
   };
-  // The address layer: who speaks to whom, the pronoun pair and where it came from, over each bubble.
-  // On by default for the team's demo, off for share-mode readers; remembered per browser.
+  // Explore mode: the address layer over each bubble (who speaks to whom, the pronoun pair and its
+  // source), the time-frame banner and the timings/cost line. A reader sees a clean page; the team
+  // turns this on to show how it works. Off by default for everyone; remembered per browser.
   const [lensPref, setLensPref] = useState<boolean | undefined>(() => readPref(LENS_PREF));
-  const lens = lensPref ?? !share;
+  const lens = lensPref ?? false;
+  // Translate a page when it is opened (opt-in: every new page is charged, the cost is shown first).
+  const [autoPref, setAutoPref] = useState<boolean | undefined>(() => readPref(AUTO_PREF));
+  const autoOn = autoPref ?? false;
+  const showAuto = (on: boolean) => {
+    setAutoPref(on);
+    writePref(AUTO_PREF, on);
+  };
   const showLens = (on: boolean) => {
     setLensPref(on);
     writePref(LENS_PREF, on);
@@ -383,6 +391,21 @@ export function App() {
     const { result, ms } = await api.cached(page.id, model, NS);
     if (result) patch(page.id, () => ({ regions: result.regions, translations: result.translations, result, status: "cached", cacheMs: ms }));
   };
+
+  // Auto-translate (opt-in): a page opened with no saved translation is translated once. The cache is
+  // checked first, so reopening a page never calls the model; a failed page waits for "Thử lại".
+  const autoTried = useRef(new Set<string>());
+  useEffect(() => {
+    if (!autoOn || !page || !model || busyChapter || state.status !== "idle") return;
+    const key = `${page.id}|${model}|${mode}`;
+    if (autoTried.current.has(key)) return;
+    autoTried.current.add(key);
+    void api.cached(page.id, model, NS).then(({ result, ms }) => {
+      if (result) patch(page.id, () => ({ regions: result.regions, translations: result.translations, result, status: "cached", cacheMs: ms }));
+      else void translate(page);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoOn, pageId, model, mode, state.status, busyChapter]);
 
   // Once the open page is ready, translate the next pages of the same chapter one after the
   // other (each uses the memory the previous one added), skipping pages already in the cache.
@@ -669,6 +692,16 @@ export function App() {
             <fieldset className="costly">
               <legend>Tốn thêm credit</legend>
               <label className="toggle">
+                <input type="checkbox" checked={autoOn} onChange={(e) => showAuto(e.target.checked)} />
+                <span>
+                  Tự dịch khi lật tới trang mới
+                  <small>
+                    Đọc liền mạch, không phải bấm từng trang; trang đã dịch mở lại miễn phí
+                    {perPage !== undefined ? ` (~$${perPage.toFixed(4)} mỗi trang mới)` : ""}
+                  </small>
+                </span>
+              </label>
+              <label className="toggle">
                 <input type="checkbox" checked={prefetchOn} onChange={(e) => setPrefetchOn(e.target.checked)} />
                 <span>
                   Dịch trước {PREFETCH_PAGES} trang kế
@@ -788,8 +821,8 @@ export function App() {
             <button className={showOriginal ? "on" : ""} aria-pressed={showOriginal} onClick={() => setShowOriginal((v) => !v)} title="Hoặc giữ phím Space">
               {showOriginal ? "Đang xem bản gốc" : "Bản gốc"}
             </button>
-            <button className={lens ? "on" : ""} aria-pressed={lens} onClick={() => showLens(!lens)} title="Ai nói với ai, cặp xưng hô và nguồn của cặp đó, trên từng bóng thoại. Phím X.">
-              Lớp xưng hô
+            <button className={lens ? "on" : ""} aria-pressed={lens} onClick={() => showLens(!lens)} title="Chế độ khám phá: xem phía sau bản dịch (ai nói với ai, cặp xưng hô và nguồn của nó, hồi tưởng, thời gian và chi phí). Phím X.">
+              Khám phá
             </button>
             {state.status === "error" && (
               <button className="primary" onClick={() => translate(page)}>
@@ -811,7 +844,7 @@ export function App() {
             )}
           </ol>
         )}
-        {scene && (
+        {scene && lens && (
           <div className={`scene ${scene.scene}`}>
             <b>{scene.scene === "flashback" ? "Hồi tưởng" : "Hiện tại"}</b> · điểm {scene.score}
             {scene.signals.length ? ` · ${scene.signals.map((s) => `${SIGNAL_VI[s.id]} ${s.points > 0 ? "+" : ""}${s.points}`).join(", ")}` : ""}
@@ -821,8 +854,8 @@ export function App() {
         )}
         {page && !(state.status === "idle" && !showOriginal) && (
           <div className={`status ${state.status}`} role="status">
-            {statusText(state)}
-            {inpaintOn && inpaintInfo[patchKey] ? ` · ${inpaintInfo[patchKey]}` : ""}
+            {statusText(state, lens)}
+            {lens && inpaintOn && inpaintInfo[patchKey] ? ` · ${inpaintInfo[patchKey]}` : ""}
           </div>
         )}
       </main>
@@ -1476,7 +1509,13 @@ const NO_NOTES: RecallNote[] = [];
 
 const fmt = (ms?: number) => (ms === undefined ? "—" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`);
 
-function statusText(s: PageState): string {
+/** The line under the page. Readers get a short state; explore mode adds timings, cache and cost. */
+function statusText(s: PageState, detail = false): string {
+  if (!detail) {
+    if (s.status === "translating") return `Đang dịch… ${Object.keys(s.translations).length}/${s.regions.length}`;
+    if (s.status === "detecting") return "Đang dịch…";
+    if (s.status === "cached" || s.status === "done") return "Giữ Space hoặc kéo mép trang để xem bản gốc.";
+  }
   switch (s.status) {
     case "idle":
       return "Chưa dịch trang này. Bấm “Dịch trang”.";
@@ -1526,7 +1565,9 @@ function isTyping(target: EventTarget | null): boolean {
 
 /** Per-browser view preferences; storage may be blocked, so reads and writes never throw. */
 const PANEL_PREF = "lt.panel";
-const LENS_PREF = "lt.lens";
+/** New key: the old "lt.lens" defaulted to on; explore mode starts off. */
+const LENS_PREF = "lt.explore";
+const AUTO_PREF = "lt.auto";
 function readPref(key: string): boolean | undefined {
   try {
     const v = localStorage.getItem(key);
